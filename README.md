@@ -18,6 +18,10 @@ bun run dev
 ```
 
 Configura `DATABASE_URL` en `backend/.env` con la conexión a PostgreSQL.
+Para autenticación también define:
+
+- `BETTER_AUTH_URL` (local: `http://localhost:3001`)
+- `BETTER_AUTH_SECRET` (mínimo 32 caracteres)
 
 ## Scripts
 
@@ -34,4 +38,17 @@ bun run --cwd backend db:generate
 bun run --cwd backend db:migrate
 bun run --cwd backend db:deploy
 bun run --cwd backend db:studio
+```
+
+Para generar las tablas mínimas de Better Auth en Prisma (sin aplicar en DB):
+
+```bash
+bunx --cwd backend auth@latest generate --output prisma/schema.prisma --yes
+bunx --cwd backend prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > backend/prisma/migrations/0001_add_better_auth/migration.sql
+```
+
+Verificación del servidor auth:
+
+```bash
+GET /api/auth/ok
 ```
