@@ -7,12 +7,15 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "bun run --parallel dev:backend dev:frontend",
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"bun run dev:backend\" \"bun run dev:frontend\"",
     "dev:backend": "bun run --cwd backend dev",
     "dev:frontend": "bun run --cwd frontend dev",
     "build": "bun run --cwd backend build && bun run --cwd frontend build",
     "start": "bun run --parallel start:backend start:frontend",
     "start:backend": "bun run --cwd backend start",
     "start:frontend": "bun run --cwd frontend start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }
