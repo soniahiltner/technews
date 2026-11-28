@@ -13,8 +13,11 @@ Monorepo con dos apps:
 
 ```bash
 bun install
+cp backend/.env.example backend/.env
 bun run dev
 ```
+
+Configura `DATABASE_URL` en `backend/.env` con la conexión a PostgreSQL.
 
 ## Scripts
 
@@ -22,4 +25,13 @@ bun run dev
 bun run dev
 bun run build
 bun run start
+```
+
+Comandos de base de datos:
+
+```bash
+bun run --cwd backend db:generate
+bun run --cwd backend db:migrate
+bun run --cwd backend db:deploy
+bun run --cwd backend db:studio
 ```
