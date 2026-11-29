@@ -9,10 +9,13 @@
     "start": "vite preview"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
     "better-auth": "^1.7.29",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-router-dom": "^7.9.5"
+    "react-hook-form": "^7.65.0",
+    "react-router-dom": "^7.9.5",
+    "zod": "^4.1.11"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",

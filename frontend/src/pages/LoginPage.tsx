@@ -1,18 +1,38 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router-dom";
+import { z } from "zod";
 import { BackendStatus } from "../components/BackendStatus";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
+
+const loginSchema = z.object({
+  email: z.string().trim().email("Introduce un email válido."),
+  password: z
+    .string()
+    .min(1, "La contraseña es obligatoria.")
+    .min(8, "La contraseña debe tener al menos 8 caracteres."),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
   const backendHealth = useBackendHealth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
   if (isPending) {
     return <p>Cargando sesión...</p>;
@@ -22,8 +42,7 @@ export function LoginPage() {
     return <Navigate to="/" replace />;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleLogin(values: LoginFormValues) {
     setErrorMessage("");
 
     if (backendHealth === "down") {
@@ -31,16 +50,13 @@ export function LoginPage() {
       return;
     }
 
-    setIsSubmitting(true);
-
     const { error } = await authClient.signIn.email({
-      email,
-      password,
+      email: values.email,
+      password: values.password,
     });
 
     if (error) {
       setErrorMessage(error.message ?? "No se pudo iniciar sesión.");
-      setIsSubmitting(false);
       return;
     }
 
@@ -51,26 +67,26 @@ export function LoginPage() {
     <div className="app-shell">
       <h1>Iniciar sesión</h1>
       <BackendStatus health={backendHealth} />
-      <form className="login-form" onSubmit={handleSubmit}>
+      <form className="login-form" onSubmit={handleSubmit(handleLogin)} noValidate>
         <label htmlFor="email">Email</label>
         <input
           id="email"
           type="email"
           autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
+          aria-invalid={Boolean(errors.email)}
+          {...register("email")}
         />
+        {errors.email ? <p className="error-message">{errors.email.message}</p> : null}
 
         <label htmlFor="password">Contraseña</label>
         <input
           id="password"
           type="password"
           autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
+          aria-invalid={Boolean(errors.password)}
+          {...register("password")}
         />
+        {errors.password ? <p className="error-message">{errors.password.message}</p> : null}
 
         <button type="submit" disabled={isSubmitting || backendHealth === "down"}>
           {isSubmitting ? "Entrando..." : "Entrar"}

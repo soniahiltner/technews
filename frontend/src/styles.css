@@ -34,6 +34,11 @@ input {
   padding: 0.5rem 0.75rem;
 }
 
+input[aria-invalid="true"] {
+  border: 2px solid #dc2626;
+  outline-color: #dc2626;
+}
+
 .error-message {
   color: #b91c1c;
 }
