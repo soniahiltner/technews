@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { BackendStatus } from "../components/BackendStatus";
+import { AuthCardLayout } from "../components/AuthCardLayout";
+import { AuthForm } from "../components/AuthForm";
+import { AuthFormActions } from "../components/AuthFormActions";
+import { FormField, FormMessage } from "../components/ui/form";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
 
@@ -64,38 +69,45 @@ export function LoginPage() {
   }
 
   return (
-    <div className="app-shell">
-      <h1>Iniciar sesión</h1>
-      <BackendStatus health={backendHealth} />
-      <form className="login-form" onSubmit={handleSubmit(handleLogin)} noValidate>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={Boolean(errors.email)}
-          {...register("email")}
-        />
-        {errors.email ? <p className="error-message">{errors.email.message}</p> : null}
+    <AuthCardLayout
+      pageTitle="Iniciar sesión"
+      cardTitle="Iniciar sesión"
+      cardDescription="Accede para continuar en TechNews."
+      health={backendHealth}
+      footer={<AuthFormActions prompt="¿No tienes cuenta?" to="/register" linkLabel="Regístrate" />}
+    >
+      <AuthForm
+        onSubmit={handleSubmit(handleLogin)}
+        isSubmitting={isSubmitting}
+        isBackendDown={backendHealth === "down"}
+        submitText="Entrar"
+        submittingText="Entrando..."
+      >
+        <FormField>
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            aria-invalid={Boolean(errors.email)}
+            {...register("email")}
+          />
+          <FormMessage message={errors.email?.message} />
+        </FormField>
 
-        <label htmlFor="password">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          aria-invalid={Boolean(errors.password)}
-          {...register("password")}
-        />
-        {errors.password ? <p className="error-message">{errors.password.message}</p> : null}
-
-        <button type="submit" disabled={isSubmitting || backendHealth === "down"}>
-          {isSubmitting ? "Entrando..." : "Entrar"}
-        </button>
-      </form>
-      <p>
-        ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
-      </p>
-      {errorMessage ? <p className="error-message">{errorMessage}</p> : null}
-    </div>
+        <FormField>
+          <Label htmlFor="password">Contraseña</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            aria-invalid={Boolean(errors.password)}
+            {...register("password")}
+          />
+          <FormMessage message={errors.password?.message} />
+        </FormField>
+      </AuthForm>
+      <FormMessage className="mt-3" message={errorMessage} />
+    </AuthCardLayout>
   );
 }

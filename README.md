@@ -3,7 +3,7 @@
 Monorepo con dos apps:
 
 - `backend/` — Node.js + Express + TypeScript
-- `frontend/` — React + TypeScript (Vite)
+- `frontend/` — React + TypeScript (Vite, Tailwind CSS + shadcn/ui)
 
 ## Requisitos
 
@@ -54,3 +54,8 @@ Verificación del servidor auth:
 ```bash
 GET /api/auth/ok
 ```
+
+## Frontend UI theme
+
+El frontend usa tokens de tema en `frontend/src/styles.css` para light/dark.
+Modo por defecto: `dark` (con toggle en la home).

@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { BackendStatus } from "../components/BackendStatus";
+import { AuthCardLayout } from "../components/AuthCardLayout";
+import { AuthForm } from "../components/AuthForm";
+import { AuthFormActions } from "../components/AuthFormActions";
+import { FormField, FormMessage } from "../components/ui/form";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
 
@@ -71,48 +76,57 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="app-shell">
-      <h1>Crear cuenta</h1>
-      <BackendStatus health={backendHealth} />
-      <form className="login-form" onSubmit={handleSubmit(handleRegister)} noValidate>
-        <label htmlFor="name">Nombre</label>
-        <input
-          id="name"
-          type="text"
-          autoComplete="name"
-          aria-invalid={Boolean(errors.name)}
-          {...register("name")}
-        />
-        {errors.name ? <p className="error-message">{errors.name.message}</p> : null}
+    <AuthCardLayout
+      pageTitle="Crear cuenta"
+      cardTitle="Crear cuenta"
+      cardDescription="Regístrate para empezar a usar TechNews."
+      health={backendHealth}
+      footer={<AuthFormActions prompt="¿Ya tienes cuenta?" to="/login" linkLabel="Inicia sesión" />}
+    >
+      <AuthForm
+        onSubmit={handleSubmit(handleRegister)}
+        isSubmitting={isSubmitting}
+        isBackendDown={backendHealth === "down"}
+        submitText="Crear cuenta"
+        submittingText="Registrando..."
+      >
+        <FormField>
+          <Label htmlFor="name">Nombre</Label>
+          <Input
+            id="name"
+            type="text"
+            autoComplete="name"
+            aria-invalid={Boolean(errors.name)}
+            {...register("name")}
+          />
+          <FormMessage message={errors.name?.message} />
+        </FormField>
 
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={Boolean(errors.email)}
-          {...register("email")}
-        />
-        {errors.email ? <p className="error-message">{errors.email.message}</p> : null}
+        <FormField>
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            aria-invalid={Boolean(errors.email)}
+            {...register("email")}
+          />
+          <FormMessage message={errors.email?.message} />
+        </FormField>
 
-        <label htmlFor="password">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="new-password"
-          aria-invalid={Boolean(errors.password)}
-          {...register("password")}
-        />
-        {errors.password ? <p className="error-message">{errors.password.message}</p> : null}
-
-        <button type="submit" disabled={isSubmitting || backendHealth === "down"}>
-          {isSubmitting ? "Registrando..." : "Crear cuenta"}
-        </button>
-      </form>
-      <p>
-        ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
-      </p>
-      {errorMessage ? <p className="error-message">{errorMessage}</p> : null}
-    </div>
+        <FormField>
+          <Label htmlFor="password">Contraseña</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.password)}
+            {...register("password")}
+          />
+          <FormMessage message={errors.password?.message} />
+        </FormField>
+      </AuthForm>
+      <FormMessage className="mt-3" message={errorMessage} />
+    </AuthCardLayout>
   );
 }
