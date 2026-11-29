@@ -1,24 +1,48 @@
 import express from "express";
+import helmet from "helmet";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
 import { getFrontendOrigins } from "./lib/frontend-origins.js";
 
 export const app = express();
 const frontendOrigins = getFrontendOrigins();
+const isProduction = process.env.NODE_ENV === "production";
 
+app.disable("x-powered-by");
 app.use(express.json());
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: false,
+    crossOriginResourcePolicy: false,
+    frameguard: { action: "deny" },
+    hsts: isProduction
+      ? { maxAge: 31536000, includeSubDomains: true }
+      : false,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+  }),
+);
 app.use((_req, res, next) => {
-  const requestOrigin = _req.headers.origin;
-  const allowedOrigin =
-    requestOrigin && frontendOrigins.includes(requestOrigin)
-      ? requestOrigin
-      : frontendOrigins[0];
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 
-  res.header("Access-Control-Allow-Origin", allowedOrigin);
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.header("Access-Control-Allow-Credentials", "true");
-  res.header("Vary", "Origin");
+  if (_req.path.startsWith("/api/auth")) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+
+  const requestOrigin = _req.headers.origin;
+  if (requestOrigin && !frontendOrigins.includes(requestOrigin)) {
+    res.status(403).json({ error: "Origin is not allowed" });
+    return;
+  }
+
+  if (requestOrigin) {
+    res.header("Access-Control-Allow-Origin", requestOrigin);
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Vary", "Origin");
+  }
 
   if (_req.method === "OPTIONS") {
     res.sendStatus(204);
