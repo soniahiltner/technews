@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { BackendStatus } from "../components/BackendStatus";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
 
 const loginSchema = z.object({
-  email: z.string().trim().email("Introduce un email válido."),
+  email: z.email("Introduce un email válido."),
   password: z
     .string()
     .min(1, "La contraseña es obligatoria.")
@@ -92,6 +92,9 @@ export function LoginPage() {
           {isSubmitting ? "Entrando..." : "Entrar"}
         </button>
       </form>
+      <p>
+        ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
+      </p>
       {errorMessage ? <p className="error-message">{errorMessage}</p> : null}
     </div>
   );
