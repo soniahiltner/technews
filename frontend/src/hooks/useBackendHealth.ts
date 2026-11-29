@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+
+export type BackendHealth = "checking" | "up" | "down";
+
+export function useBackendHealth(): BackendHealth {
+  const [health, setHealth] = useState<BackendHealth>("checking");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkHealth() {
+      try {
+        const response = await fetch("http://localhost:3001/health", {
+          credentials: "include",
+        });
+
+        if (!isMounted) {
+          return;
+        }
+
+        setHealth(response.ok ? "up" : "down");
+      } catch {
+        if (!isMounted) {
+          return;
+        }
+
+        setHealth("down");
+      }
+    }
+
+    void checkHealth();
+    const intervalId = window.setInterval(() => {
+      void checkHealth();
+    }, 10_000);
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  return health;
+}

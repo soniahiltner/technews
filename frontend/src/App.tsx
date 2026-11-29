@@ -1,46 +1,36 @@
-import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { authClient } from "./lib/auth";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
 
-type HealthResponse = {
-  status: string;
-};
+function RequireAuth({ children }: { children: ReactElement }) {
+  const { data: session, isPending } = authClient.useSession();
+
+  if (isPending) {
+    return <p>Cargando sesión...</p>;
+  }
+
+  if (!session) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
 
 export function App() {
-  const [healthMessage, setHealthMessage] = useState("Comprobando backend...");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function checkBackend() {
-      try {
-        const response = await fetch("http://localhost:3001/health", {
-          signal: controller.signal
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const health = await response.json() as HealthResponse;
-        setHealthMessage(`Backend conectado: ${health.status}`);
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-
-        setHealthMessage("Error al conectar con el backend");
-      }
-    }
-
-    void checkBackend();
-
-    return () => controller.abort();
-  }, []);
-
   return (
-    <div className="app-shell">
-      <h1>TechNews</h1>
-      <p>Frontend base con React + TypeScript.</p>
-      <p>{healthMessage}</p>
-    </div>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={(
+          <RequireAuth>
+            <HomePage />
+          </RequireAuth>
+        )}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

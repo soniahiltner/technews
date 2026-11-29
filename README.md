@@ -22,6 +22,8 @@ Para autenticación también define:
 
 - `BETTER_AUTH_URL` (local: `http://localhost:3001`)
 - `BETTER_AUTH_SECRET` (mínimo 32 caracteres)
+- `FRONTEND_ORIGIN` (local: `http://localhost:5173`, necesario para cookies de sesión en CORS)
+- `FRONTEND_ORIGINS` (opcional, separados por coma, por ejemplo `http://localhost:5173,http://localhost:5174`)
 
 ## Scripts
 

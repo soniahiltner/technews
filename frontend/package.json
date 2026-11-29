@@ -9,8 +9,10 @@
     "start": "vite preview"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^7.9.5"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",
