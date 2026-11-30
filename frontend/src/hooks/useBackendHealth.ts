@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type BackendHealth = "checking" | "up" | "down";
+const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:3001";
 
 export function useBackendHealth(): BackendHealth {
   const [health, setHealth] = useState<BackendHealth>("checking");
@@ -10,7 +11,7 @@ export function useBackendHealth(): BackendHealth {
 
     async function checkHealth() {
       try {
-        const response = await fetch("http://localhost:3001/health", {
+        const response = await fetch(`${backendUrl}/health`, {
           credentials: "include",
         });
 

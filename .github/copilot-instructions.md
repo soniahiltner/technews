@@ -16,8 +16,12 @@
   - Create/apply local migrations: `bun run --cwd backend db:migrate`
   - Apply committed migrations: `bun run --cwd backend db:deploy`
   - Open Prisma Studio: `bun run --cwd backend db:studio`
-- No lint, formatter, unit/integration, or E2E scripts are configured yet. Do not invent or document `bun test`, `vitest`, or `playwright` commands until their dependencies and scripts exist.
-- There is no single-test command yet. When adding the test runner, add its exact full-suite and single-test invocation to this file.
+- Playwright E2E configuration:
+  - Install Chromium: `bun run test:e2e:install`
+  - Run E2E suite: set `TEST_DATABASE_URL` and run `bun run test:e2e`
+  - Open Playwright UI: set `TEST_DATABASE_URL` and run `bun run test:e2e:ui`
+  - Playwright currently targets only Chromium, and Vite preview runs on `127.0.0.1:4173`
+- No lint, formatter, or unit/integration scripts are configured yet.
 
 ## Architecture
 

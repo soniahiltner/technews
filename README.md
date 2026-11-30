@@ -33,6 +33,15 @@ bun run build
 bun run start
 ```
 
+Configuración local de Playwright:
+
+```bash
+bun run test:e2e:install
+TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/technews_test?schema=public" bun run test:e2e
+```
+
+Playwright usa únicamente Chromium y sirve el frontend con Vite Preview en `127.0.0.1:4173`. Inicia el backend por separado con `TEST_DATABASE_URL` antes de ejecutar las pruebas.
+
 Comandos de base de datos:
 
 ```bash

@@ -11,7 +11,8 @@
 - Build frontend: `bun run --cwd frontend build`
 - Start production processes: `bun run start`
 - Prisma: `bun run --cwd backend db:generate`, `db:migrate`, `db:deploy`, or `db:studio`
-- No lint, test, or single-test script is currently configured.
+- Playwright E2E: install Chromium with `bun run test:e2e:install`; set `TEST_DATABASE_URL`, then run `bun run test:e2e`.
+- No lint or unit/integration test script is currently configured.
 
 ## Architecture
 
@@ -34,3 +35,4 @@
 ## Custom agents
 
 - `Security-auditor`: repository security analysis and prioritized remediation for Node.js, React, TypeScript, Prisma, and PostgreSQL.
+- `Frontend-testing`: Playwright end-to-end testing for React frontend behavior, navigation, forms, validation, and authentication flows.
