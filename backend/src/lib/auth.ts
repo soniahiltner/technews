@@ -3,7 +3,7 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
 import { getFrontendOrigins } from "./frontend-origins.js";
 import { prisma } from "./prisma.js";
-import { sendVerificationEmail } from "./email.js";
+import { sendPasswordResetEmail, sendVerificationEmail } from "./email.js";
 
 const frontendOrigins = getFrontendOrigins();
 const isProduction = process.env.NODE_ENV === "production";
@@ -35,6 +35,13 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      void sendPasswordResetEmail({ email: user.email, url }).catch((error: unknown) => {
+        console.error("Failed to send password reset email", error);
+      });
+    },
   },
   emailVerification: {
     sendOnSignUp: true,

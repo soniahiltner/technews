@@ -1,8 +1,8 @@
-import type { FormEventHandler, ReactNode } from "react";
+import type { SubmitEventHandler, ReactNode } from "react";
 import { Button } from "./ui/button";
 
 type AuthFormProps = {
-  onSubmit: FormEventHandler<HTMLFormElement>;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
   isSubmitting: boolean;
   isBackendDown: boolean;
   submitText: string;

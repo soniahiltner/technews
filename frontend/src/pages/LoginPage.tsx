@@ -74,7 +74,16 @@ export function LoginPage() {
       cardTitle="Iniciar sesión"
       cardDescription="Accede para continuar en TechNews."
       health={backendHealth}
-      footer={<AuthFormActions prompt="¿No tienes cuenta?" to="/register" linkLabel="Regístrate" />}
+      footer={
+        <>
+          <AuthFormActions
+            prompt="¿Olvidaste tu contraseña?"
+            to="/forgot-password"
+            linkLabel="Recuperarla"
+          />
+          <AuthFormActions prompt="¿No tienes cuenta?" to="/register" linkLabel="Regístrate" />
+        </>
+      }
     >
       <AuthForm
         onSubmit={handleSubmit(handleLogin)}
