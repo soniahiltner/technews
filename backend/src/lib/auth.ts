@@ -33,5 +33,18 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    expiresIn: 24 * 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      if (isProduction) {
+        console.error("Email verification delivery is not configured.");
+        return;
+      }
+
+      console.info(`Verification email for ${user.email}: ${url}`);
+    },
   },
 });
