@@ -26,6 +26,20 @@ test.beforeEach(async () => {
   await cleanTestDatabase();
 });
 
+test("no muestra el error de script durante la carga inicial", async ({ page }) => {
+  const scriptErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && message.text().includes("Encountered a script tag")) {
+      scriptErrors.push(message.text());
+    }
+  });
+
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1, name: "Iniciar sesión" })).toBeVisible();
+
+  expect(scriptErrors).toEqual([]);
+});
+
 test("llega a la página de registro y completa el formulario", async ({ page }) => {
   await page.goto("/register");
 

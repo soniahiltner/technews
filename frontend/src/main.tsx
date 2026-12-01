@@ -7,7 +7,7 @@ import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="technews-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="technews-theme">
       <BrowserRouter>
         <App />
       </BrowserRouter>

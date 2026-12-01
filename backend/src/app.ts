@@ -25,6 +25,9 @@ app.use(
 );
 app.use((_req, res, next) => {
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (!isProduction) {
+    _req.headers["x-forwarded-for"] = _req.socket.remoteAddress ?? "127.0.0.1";
+  }
 
   if (_req.path.startsWith("/api/auth")) {
     res.setHeader("Cache-Control", "no-store");

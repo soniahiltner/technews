@@ -11,3 +11,4 @@ backend/src/generated/
 frontend/test-results/
 frontend/playwright-report/
 *.tsbuildinfo
+.playwright-mcp/

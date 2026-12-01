@@ -7,7 +7,7 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "bun run --parallel dev:backend dev:frontend",
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"bun run dev:backend\" \"bun run dev:frontend\"",
     "dev:backend": "bun run --cwd backend dev",
     "dev:frontend": "bun run --cwd frontend dev",
     "build": "bun run --cwd backend build && bun run --cwd frontend build",
@@ -17,5 +17,8 @@
     "test:e2e": "bun run --cwd frontend test:e2e",
     "test:e2e:ui": "bun run --cwd frontend test:e2e:ui",
     "test:e2e:install": "bun run --cwd frontend test:e2e:install"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
   }
 }
