@@ -65,6 +65,7 @@ export function RegisterPage() {
       name: values.name,
       email: values.email,
       password: values.password,
+      callbackURL: `${window.location.origin}/verify-email`,
     });
 
     if (error) {
