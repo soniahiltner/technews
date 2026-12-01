@@ -3,6 +3,7 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { betterAuth } from "better-auth";
 import { getFrontendOrigins } from "./frontend-origins.js";
 import { prisma } from "./prisma.js";
+import { sendVerificationEmail } from "./email.js";
 
 const frontendOrigins = getFrontendOrigins();
 const isProduction = process.env.NODE_ENV === "production";
@@ -39,12 +40,9 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     expiresIn: 24 * 60 * 60,
     sendVerificationEmail: async ({ user, url }) => {
-      if (isProduction) {
-        console.error("Email verification delivery is not configured.");
-        return;
-      }
-
-      console.info(`Verification email for ${user.email}: ${url}`);
+      void sendVerificationEmail({ email: user.email, url }).catch((error: unknown) => {
+        console.error("Failed to send verification email", error);
+      });
     },
   },
 });

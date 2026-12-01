@@ -144,3 +144,5 @@ Este plan transforma la propuesta del MVP en entregas agrupadas por sprints de d
 3. **Sprint 3 → Sprint 4:** el digest solo puede usar contenido validado.
 4. **Sprint 5 → Sprint 4:** el planificador debe respetar frecuencia y pausa.
 5. **Sprint 6 → lanzamiento:** toda baja o eliminación debe bloquear inmediatamente la entrega.
+
+
