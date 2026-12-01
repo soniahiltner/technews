@@ -124,6 +124,3 @@ input[aria-invalid="true"] {
   outline-color: var(--destructive);
 }
 
-a {
-  color: var(--primary);
-}
