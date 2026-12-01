@@ -36,3 +36,4 @@
 
 - `Security-auditor`: repository security analysis and prioritized remediation for Node.js, React, TypeScript, Prisma, and PostgreSQL.
 - `Frontend-testing`: Playwright end-to-end testing for React frontend behavior, navigation, forms, validation, and authentication flows.
+- `Frontend-builder`: React 19 page and component implementation following TechNews routing, UI, form, auth, and theme patterns.
