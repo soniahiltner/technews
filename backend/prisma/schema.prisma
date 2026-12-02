@@ -15,6 +15,7 @@ model User {
   emailVerified Boolean   @default(false)
   image         String?
   preferredLanguage PreferredLanguage @default(es)
+  onboardingCompletedAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
