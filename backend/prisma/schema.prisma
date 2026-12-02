@@ -18,9 +18,39 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  interests     UserInterest[]
 
   @@unique([email])
   @@map("user")
+}
+
+model Category {
+  id          String         @id
+  name        String
+  slug        String
+  description String
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  interests   UserInterest[]
+
+  @@unique([name])
+  @@unique([slug])
+  @@map("category")
+}
+
+model UserInterest {
+  userId     String
+  categoryId String
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([userId, categoryId])
+  @@index([categoryId])
+  @@map("user_interest")
 }
 
 model Session {
