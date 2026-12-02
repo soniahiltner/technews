@@ -1,4 +1,6 @@
 import { Resend } from "resend";
+import { buildPasswordResetEmailHtml } from "./email/password-reset-email.js";
+import { buildVerificationEmailHtml } from "./email/verification-email.js";
 
 type VerificationEmailParams = {
   email: string;
@@ -30,11 +32,7 @@ export async function sendVerificationEmail({
     from,
     to: [email],
     subject: "Verifica tu correo en TechNews",
-    html: `
-      <p>Verifica tu correo electrónico para activar tu cuenta de TechNews.</p>
-      <p><a href="${url}">Verificar correo</a></p>
-      <p>Este enlace caduca en 24 horas.</p>
-    `,
+    html: buildVerificationEmailHtml(url),
   });
 
   if (error) {
@@ -62,11 +60,7 @@ export async function sendPasswordResetEmail({
     from,
     to: [email],
     subject: "Restablece tu contraseña de TechNews",
-    html: `
-      <p>Has solicitado restablecer la contraseña de tu cuenta de TechNews.</p>
-      <p><a href="${url}">Restablecer contraseña</a></p>
-      <p>Este enlace caduca en una hora.</p>
-    `,
+    html: buildPasswordResetEmailHtml(url),
   });
 
   if (error) {
