@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { AuthCardLayout } from "../components/AuthCardLayout";
-import { AuthFormActions } from "../components/AuthFormActions";
+import { AuthCardLayout } from "../components/AuthLayout";
+import { AuthFormActions } from "../components/AuthActions";
 import { Button } from "../components/ui/button";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 

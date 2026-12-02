@@ -1,5 +1,5 @@
-import type { SubmitEventHandler, ReactNode } from "react";
-import { Button } from "./ui/button";
+import type { ReactNode, SubmitEventHandler } from "react";
+import { AuthFormSubmit } from "./AuthFormSubmit";
 
 type AuthFormProps = {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
@@ -21,9 +21,12 @@ export function AuthForm({
   return (
     <form className="login-form" onSubmit={onSubmit} noValidate>
       {children}
-      <Button type="submit" disabled={isSubmitting || isBackendDown}>
-        {isSubmitting ? submittingText : submitText}
-      </Button>
+      <AuthFormSubmit
+        isSubmitting={isSubmitting}
+        isBackendDown={isBackendDown}
+        submitText={submitText}
+        submittingText={submittingText}
+      />
     </form>
   );
 }
