@@ -73,7 +73,7 @@ export function RegisterPage() {
       return;
     }
 
-    navigate("/", { replace: true });
+    navigate("/profile?setup=language", { replace: true });
   }
 
   return (

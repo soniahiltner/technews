@@ -94,7 +94,7 @@ describe("RegisterPage", () => {
         password: "admin123",
       }),
     );
-    expect(mocks.navigate).toHaveBeenCalledWith("/", { replace: true });
+    expect(mocks.navigate).toHaveBeenCalledWith("/profile?setup=language", { replace: true });
   });
 
   it("muestra el error devuelto por el registro", async () => {

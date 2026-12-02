@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../../lib/auth";
 import { ThemeToggle } from "../theme-toggle";
 import { Button } from "../ui/button";
@@ -21,6 +21,9 @@ export function ProtectedLayoutActions() {
   return (
     <div className="top-nav-actions">
       <ThemeToggle />
+      <Button asChild variant="outline">
+        <Link to="/profile">Perfil</Link>
+      </Button>
       <Button type="button" onClick={handleLogout} disabled={isLoggingOut}>
         {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
       </Button>
