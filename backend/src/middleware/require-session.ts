@@ -1,6 +1,15 @@
 import type { NextFunction, Request, Response } from "express";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth.js";
+import { HttpError } from "../errors/http-error.js";
+
+export function getAuthenticatedUserId(res: Response) {
+  const userId = res.locals.authenticatedUserId;
+  if (typeof userId !== "string") {
+    throw new HttpError(401, "Authentication required.");
+  }
+  return userId;
+}
 
 export async function requireSession(
   req: Request,
@@ -13,14 +22,17 @@ export async function requireSession(
     });
 
     if (!session?.user?.id) {
-      res.status(401).json({ error: "Authentication required." });
-      return;
+      throw new HttpError(401, "Authentication required.");
     }
 
     res.locals.authenticatedUserId = session.user.id;
     next();
   } catch (error) {
     console.error("Failed to resolve authenticated session", error);
-    res.status(401).json({ error: "Authentication required." });
+    if (error instanceof HttpError) {
+      next(error);
+      return;
+    }
+    next(new HttpError(401, "Authentication required."));
   }
 }

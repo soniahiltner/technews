@@ -5,6 +5,12 @@ import { auth } from "./lib/auth.js";
 import { getFrontendOrigins } from "./lib/frontend-origins.js";
 import { languagePreferencesRouter } from "./routes/language-preferences.js";
 import { onboardingPreferencesRouter } from "./routes/onboarding-preferences.js";
+import {
+  genericErrorHandler,
+  httpErrorHandler,
+  notFoundHandler,
+  zodErrorHandler,
+} from "./middleware/error-handler.js";
 
 export const app = express();
 const frontendOrigins = getFrontendOrigins();
@@ -64,3 +70,8 @@ app.use("/api/preferences", onboardingPreferencesRouter);
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
+
+app.use(notFoundHandler);
+app.use(zodErrorHandler);
+app.use(httpErrorHandler);
+app.use(genericErrorHandler);
