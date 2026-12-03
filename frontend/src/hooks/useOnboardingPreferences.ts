@@ -7,6 +7,7 @@ import {
   type OnboardingResponse,
   type PreferredLanguage,
 } from "../services/onboarding-preferences.service";
+import { onboardingPreferencesInputSchema } from "../schemas/onboarding";
 
 export const onboardingPreferencesQueryKey = [
   "onboarding-preferences",
@@ -61,19 +62,19 @@ export function useOnboardingPreferences() {
     });
   }
 
-  function validate() {
-    if (categoryIds.length < 3) return "Select at least 3 interests.";
-    if (categoryIds.length > 5) return "Select no more than 5 interests.";
-    if (!primaryCategoryId || !categoryIds.includes(primaryCategoryId)) {
-      return "Select a primary interest.";
-    }
-    return "";
-  }
-
   async function save() {
-    const validationErrorMessage = validate();
-    if (validationErrorMessage) {
-      setValidationError(validationErrorMessage);
+    const result = onboardingPreferencesInputSchema.safeParse({
+      language,
+      frequency,
+      categoryIds,
+      primaryCategoryId,
+    });
+
+    if (!result.success) {
+      setValidationError(
+        result.error.issues[0]?.message ??
+          "Invalid onboarding preferences.",
+      );
       return { ok: false };
     }
 

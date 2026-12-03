@@ -1,31 +1,18 @@
 import { api } from "../lib/api";
+import {
+  onboardingPreferencesInputSchema,
+  onboardingResponseSchema,
+  type OnboardingPreferencesInput,
+  type OnboardingResponse,
+} from "../schemas/onboarding";
 
-export type PreferredLanguage = "es" | "en";
-export type DigestFrequency = "daily" | "weekly" | "monthly";
-
-export type PreferenceCategory = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-};
-
-export type OnboardingResponse = {
-  isComplete: boolean;
-  completedAt: string | null;
-  language: PreferredLanguage;
-  frequency: DigestFrequency;
-  categoryIds: string[];
-  primaryCategoryId: string | null;
-  categories: PreferenceCategory[];
-};
-
-export type OnboardingPreferencesInput = {
-  language: PreferredLanguage;
-  frequency: DigestFrequency;
-  categoryIds: string[];
-  primaryCategoryId: string;
-};
+export type {
+  DigestFrequency,
+  OnboardingPreferencesInput,
+  OnboardingResponse,
+  PreferredLanguage,
+  PreferenceCategory,
+} from "../schemas/onboarding";
 
 function getErrorMessage(error: unknown, fallback: string) {
   if (typeof error === "object" && error !== null && "response" in error) {
@@ -45,7 +32,7 @@ export const onboardingPreferencesService = {
       const response = await api.get<OnboardingResponse>(
         "/api/preferences/onboarding",
       );
-      return response.data;
+      return onboardingResponseSchema.parse(response.data);
     } catch (error) {
       throw new Error(
         getErrorMessage(error, "Could not load onboarding preferences."),
@@ -57,11 +44,13 @@ export const onboardingPreferencesService = {
     input: OnboardingPreferencesInput,
   ): Promise<OnboardingResponse> {
     try {
+      const parsedInput =
+        onboardingPreferencesInputSchema.parse(input);
       const response = await api.put<OnboardingResponse>(
         "/api/preferences/onboarding",
-        input,
+        parsedInput,
       );
-      return response.data;
+      return onboardingResponseSchema.parse(response.data);
     } catch (error) {
       throw new Error(
         getErrorMessage(error, "Could not save onboarding preferences."),

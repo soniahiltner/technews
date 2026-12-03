@@ -2,6 +2,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { createEmailSchema } from "../schemas/auth";
 import { AuthCardLayout } from "../components/AuthLayout";
 import { AuthForm } from "../components/AuthForm";
 import { AuthFormActions } from "../components/AuthActions";
@@ -16,7 +17,9 @@ type ForgotPasswordFormValues = { email: string };
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const forgotPasswordSchema = z.object({ email: z.email(t("emailInvalid")) });
+  const forgotPasswordSchema = z.object({
+    email: createEmailSchema(t("emailInvalid")),
+  });
   const backendHealth = useBackendHealth();
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");

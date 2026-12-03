@@ -6,6 +6,7 @@ import type {
   PreferenceCategory,
   PreferredLanguage,
 } from "../services/onboarding-preferences.service";
+import { onboardingPreferencesInputSchema } from "../schemas/onboarding";
 
 type PreferencesFormProps = {
   categories: PreferenceCategory[];
@@ -39,8 +40,12 @@ export function PreferencesForm({
   submitLabel,
 }: PreferencesFormProps) {
   const { t } = useTranslation();
-  const validCategoryCount = categoryIds.length >= 3 && categoryIds.length <= 5;
-  const validPrimary = Boolean(primaryCategoryId) && categoryIds.includes(primaryCategoryId);
+  const isValid = onboardingPreferencesInputSchema.safeParse({
+    language,
+    frequency,
+    categoryIds,
+    primaryCategoryId,
+  }).success;
 
   function translatedCategoryText(
     category: PreferenceCategory,
@@ -145,7 +150,7 @@ export function PreferencesForm({
       </section>
 
       {error && <p role="alert">{error}</p>}
-      <Button type="submit" disabled={isSaving || !validCategoryCount || !validPrimary}>
+      <Button type="submit" disabled={isSaving || !isValid}>
         {isSaving ? t("saving") : submitLabel}
       </Button>
     </form>

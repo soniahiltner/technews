@@ -48,7 +48,12 @@ describe("onboardingPreferencesService", () => {
       primaryCategoryId: "inteligencia-artificial",
     };
     apiMocks.put.mockResolvedValue({
-      data: { isComplete: true, ...input, completedAt: "2026-12-03" },
+      data: {
+        isComplete: true,
+        ...input,
+        completedAt: "2026-12-03",
+        categories: [],
+      },
     });
 
     await onboardingPreferencesService.update(input);
@@ -68,7 +73,7 @@ describe("onboardingPreferencesService", () => {
       onboardingPreferencesService.update({
         language: "es",
         frequency: "daily",
-        categoryIds: ["datos"],
+        categoryIds: ["datos", "cloud", "hardware"],
         primaryCategoryId: "datos",
       }),
     ).rejects.toThrow("Select between 3 and 5 interests.");

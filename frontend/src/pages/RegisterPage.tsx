@@ -2,7 +2,6 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Navigate, useNavigate } from "react-router-dom";
-import { z } from "zod";
 import { AuthCardLayout } from "../components/AuthLayout";
 import { AuthForm } from "../components/AuthForm";
 import { AuthFormActions } from "../components/AuthActions";
@@ -12,22 +11,21 @@ import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
 import { useTranslation } from "react-i18next";
-
-type RegisterFormValues = { name: string; email: string; password: string };
+import {
+  createRegisterSchema,
+  type RegisterFormValues,
+} from "../schemas/auth";
 
 export function RegisterPage() {
   const { t } = useTranslation();
-  const registerSchema = z.object({
-    name: z
-      .string()
-      .trim()
-      .min(1, t("nameRequired"))
-      .min(2, t("nameMin")),
-    email: z.email(t("emailInvalid")),
-    password: z
-      .string()
-      .min(1, t("passwordRequired"))
-      .min(8, t("passwordMin")),
+  const registerSchema = createRegisterSchema({
+    emailInvalid: t("emailInvalid"),
+    passwordRequired: t("passwordRequired"),
+    passwordMin: t("passwordMin"),
+    nameRequired: t("nameRequired"),
+    nameMin: t("nameMin"),
+    confirmPasswordRequired: t("confirmPasswordRequired"),
+    passwordsMismatch: t("passwordsMismatch"),
   });
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
