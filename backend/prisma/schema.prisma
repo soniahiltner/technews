@@ -40,10 +40,160 @@ model Category {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   interests   UserInterest[]
+  newsItems   NewsItemCategory[]
 
   @@unique([name])
   @@unique([slug])
   @@map("category")
+}
+
+enum NewsClassificationSource {
+  rules
+  manual
+  model
+
+  @@map("NewsClassificationSource")
+}
+
+enum NewsIngestionStatus {
+  running
+  succeeded
+  failed
+  partial
+
+  @@map("NewsIngestionStatus")
+}
+
+enum NewsContentKind {
+  news
+  opinion
+  promotional
+  uncertain
+
+  @@map("NewsContentKind")
+}
+
+enum NewsReviewStatus {
+  pending
+  approved
+  rejected
+
+  @@map("NewsReviewStatus")
+}
+
+model NewsSource {
+  id         String              @id
+  slug       String
+  name       String
+  baseUrl    String
+  apiBaseUrl String?
+  active     Boolean             @default(true)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  items      NewsItem[]
+  runs       NewsIngestionRun[]
+
+  @@unique([slug])
+  @@index([active])
+  @@map("news_source")
+}
+
+model NewsItem {
+  id               String                 @id
+  sourceId         String
+  externalId       String
+  title            String
+  description      String?
+  url              String?
+  author           String?
+  publishedAt      DateTime
+  ingestedAt       DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  sourceScore      Int?
+  commentCount     Int?
+  rawPayload       Json?
+  deletedAt        DateTime?
+  source           NewsSource             @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  categories       NewsItemCategory[]
+  contentReviews   NewsContentReview[]
+  duplicatePrimary NewsDuplicateGroup[]    @relation("DuplicatePrimary")
+  duplicateMembers NewsDuplicateMember[]
+
+  @@unique([sourceId, externalId])
+  @@index([publishedAt])
+  @@index([sourceId, publishedAt])
+  @@index([deletedAt])
+  @@map("news_item")
+}
+
+model NewsItemCategory {
+  newsItemId  String
+  categoryId  String
+  confidence  Float?
+  classifiedBy NewsClassificationSource
+  newsItem    NewsItem @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([newsItemId, categoryId])
+  @@index([categoryId])
+  @@map("news_item_category")
+}
+
+model NewsIngestionRun {
+  id           String               @id
+  sourceId     String
+  startedAt    DateTime             @default(now())
+  finishedAt   DateTime?
+  status       NewsIngestionStatus  @default(running)
+  itemsFound   Int                  @default(0)
+  itemsCreated Int                  @default(0)
+  itemsUpdated Int                  @default(0)
+  errorMessage String?
+  source       NewsSource           @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([sourceId, startedAt])
+  @@index([status])
+  @@map("news_ingestion_run")
+}
+
+model NewsContentReview {
+  id         String           @id
+  newsItemId String
+  kind       NewsContentKind
+  status     NewsReviewStatus @default(pending)
+  reason     String?
+  reviewedBy String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  newsItem   NewsItem         @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+
+  @@unique([newsItemId])
+  @@index([status, kind])
+  @@map("news_content_review")
+}
+
+model NewsDuplicateGroup {
+  id                String                @id
+  primaryNewsItemId String
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  primaryNewsItem   NewsItem              @relation("DuplicatePrimary", fields: [primaryNewsItemId], references: [id], onDelete: Restrict)
+  members           NewsDuplicateMember[]
+
+  @@unique([primaryNewsItemId])
+  @@map("news_duplicate_group")
+}
+
+model NewsDuplicateMember {
+  groupId    String
+  newsItemId String
+  similarity Float?
+  group      NewsDuplicateGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  newsItem   NewsItem           @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, newsItemId])
+  @@unique([newsItemId])
+  @@map("news_duplicate_member")
 }
 
 enum DigestFrequency {

@@ -61,7 +61,7 @@ Este plan transforma la propuesta del MVP en entregas agrupadas por sprints de d
 | ID | Tarea | Historia | Entregable verificable |
 |---|---|---|---|
 | T3.1 | Crear el modelo de noticias | — | Título, descripción, fuente, fecha, categoría y enlace original. |
-| T3.2 | Implementar el conector RSS | — | Lectura periódica de fuentes configuradas. |
+| T3.2 | Implementar el conector RSS | — | Lectura periódica de fuentes configuradas. |- Hackernews -> https://github.com/HackerNews/API
 | T3.3 | Gestionar fuentes aprobadas | HU-22 | Alta y retirada manual de fuentes desde una lista cerrada. |
 | T3.4 | Validar procedencia | HU-22, HU-24 | Solo se ingieren fuentes aprobadas y toda noticia conserva su procedencia. |
 | T3.5 | Normalizar fechas | HU-24, HU-27 | Fechas originales normalizadas a UTC cuando no tengan zona horaria. |
