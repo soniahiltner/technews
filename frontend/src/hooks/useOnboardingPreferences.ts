@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeLanguage } from "../i18n";
 
 export type PreferredLanguage = "es" | "en";
@@ -11,7 +12,7 @@ export type PreferenceCategory = {
   description: string;
 };
 
-type OnboardingResponse = {
+export type OnboardingResponse = {
   isComplete: boolean;
   completedAt: string | null;
   language: PreferredLanguage;
@@ -21,49 +22,86 @@ type OnboardingResponse = {
   categories: PreferenceCategory[];
 };
 
+export type OnboardingPreferencesInput = {
+  language: PreferredLanguage;
+  frequency: DigestFrequency;
+  categoryIds: string[];
+  primaryCategoryId: string;
+};
+
+export const onboardingPreferencesQueryKey = [
+  "onboarding-preferences",
+] as const;
+
 const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:3001";
 
+async function getOnboardingPreferences(): Promise<OnboardingResponse> {
+  const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Could not load onboarding preferences.");
+  }
+
+  return (await response.json()) as OnboardingResponse;
+}
+
+async function updateOnboardingPreferences(
+  input: OnboardingPreferencesInput,
+): Promise<OnboardingResponse> {
+  const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    const data = (await response.json()) as { error?: string };
+    throw new Error(data.error ?? "Could not save preferences.");
+  }
+
+  return (await response.json()) as OnboardingResponse;
+}
+
 export function useOnboardingPreferences() {
-  const [preferences, setPreferences] = useState<OnboardingResponse | null>(null);
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: onboardingPreferencesQueryKey,
+    queryFn: getOnboardingPreferences,
+  });
+
   const [language, setLanguage] = useState<PreferredLanguage>("es");
   const [frequency, setFrequency] = useState<DigestFrequency>("daily");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [primaryCategoryId, setPrimaryCategoryId] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [validationError, setValidationError] = useState("");
 
   useEffect(() => {
-    let cancelled = false;
+    const data = query.data;
+    if (!data) return;
 
-    async function load() {
-      try {
-        const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
-          credentials: "include",
-        });
-        if (!response.ok) throw new Error("Could not load preferences.");
+    setLanguage(data.language);
+    setFrequency(data.frequency ?? "daily");
+    setCategoryIds(data.categoryIds);
+    setPrimaryCategoryId(data.primaryCategoryId ?? "");
+    void changeLanguage(data.language);
+  }, [query.data]);
 
-        const data = (await response.json()) as OnboardingResponse;
-        if (cancelled) return;
-
-        setPreferences(data);
-        setLanguage(data.language);
-        setFrequency(data.frequency ?? "daily");
-        setCategoryIds(data.categoryIds);
-        setPrimaryCategoryId(data.primaryCategoryId ?? "");
-        await changeLanguage(data.language);
-      } catch {
-        if (!cancelled) setError("Could not load onboarding preferences.");
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const mutation = useMutation({
+    mutationFn: updateOnboardingPreferences,
+    onSuccess: async (data, input) => {
+      queryClient.setQueryData<OnboardingResponse>(
+        onboardingPreferencesQueryKey,
+        data,
+      );
+      await queryClient.invalidateQueries({
+        queryKey: onboardingPreferencesQueryKey,
+      });
+      await changeLanguage(input.language);
+    },
+  });
 
   function toggleCategory(categoryId: string) {
     setCategoryIds((current) => {
@@ -86,58 +124,36 @@ export function useOnboardingPreferences() {
   }
 
   async function save() {
-    const validationError = validate();
-    if (validationError) {
-      setError(validationError);
+    const validationErrorMessage = validate();
+    if (validationErrorMessage) {
+      setValidationError(validationErrorMessage);
       return { ok: false };
     }
 
-    setIsSaving(true);
-    setError("");
+    setValidationError("");
     try {
-      const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
-        method: "PUT",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          language,
-          frequency,
-          categoryIds,
-          primaryCategoryId,
-        }),
+      await mutation.mutateAsync({
+        language,
+        frequency,
+        categoryIds,
+        primaryCategoryId,
       });
-
-      if (!response.ok) {
-        const data = (await response.json()) as { error?: string };
-        throw new Error(data.error ?? "Could not save preferences.");
-      }
-
-      await response.json();
-      await changeLanguage(language);
-      window.dispatchEvent(new Event("technews:onboarding-completed"));
-      setPreferences((current) =>
-        current
-          ? {
-              ...current,
-              isComplete: true,
-              language,
-              frequency,
-              categoryIds,
-              primaryCategoryId,
-            }
-          : current,
-      );
       return { ok: true };
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not save preferences.");
+    } catch {
       return { ok: false };
-    } finally {
-      setIsSaving(false);
     }
   }
 
+  const error =
+    validationError ||
+    (mutation.error instanceof Error
+      ? mutation.error.message
+      : query.error instanceof Error
+        ? query.error.message
+        : "");
+
   return {
-    preferences,
+    preferences: query.data ?? null,
     language,
     setLanguage,
     frequency,
@@ -146,8 +162,8 @@ export function useOnboardingPreferences() {
     primaryCategoryId,
     setPrimaryCategoryId,
     toggleCategory,
-    isLoading,
-    isSaving,
+    isLoading: query.isLoading,
+    isSaving: mutation.isPending,
     error,
     save,
   };
