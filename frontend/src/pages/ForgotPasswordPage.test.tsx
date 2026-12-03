@@ -19,6 +19,23 @@ vi.mock("../hooks/useBackendHealth", () => ({
   useBackendHealth: healthMock,
 }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      ({
+        emailInvalid: "Introduce un email válido.",
+        backendDownAction: "El backend no está disponible. Inténtalo de nuevo.",
+        forgotPasswordTitle: "Recuperar contraseña",
+        forgotPasswordDescription: "Introduce tu correo y te enviaremos un enlace para cambiarla.",
+        rememberPassword: "¿Recordaste tu contraseña?",
+        loginLink: "Inicia sesión",
+        resetEmailSent: "Si este correo existe en nuestra plataforma, recibirás un enlace para restablecer la contraseña.",
+        sendLink: "Enviar enlace",
+        sending: "Enviando...",
+      })[key] ?? key,
+  }),
+}));
+
 function renderForgotPassword() {
   return render(
     <MemoryRouter initialEntries={["/forgot-password"]}>

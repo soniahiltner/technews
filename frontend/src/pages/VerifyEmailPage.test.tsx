@@ -9,6 +9,22 @@ vi.mock("../hooks/useBackendHealth", () => ({
   useBackendHealth: healthMock,
 }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      ({
+        verifySuccessTitle: "Correo verificado",
+        verifyFailureTitle: "Verificación fallida",
+        verifyFailureDescription: "No se pudo verificar el correo",
+        verifySuccessDescription: "Tu dirección de correo fue confirmada correctamente.",
+        verifyFailureCardDescription: "El enlace no es válido, ya fue utilizado o ha caducado.",
+        loginTitle: "Iniciar sesión",
+        verifyNeedAccess: "¿Necesitas acceder?",
+        verifyGoLogin: "Ir al inicio de sesión",
+      })[key] ?? key,
+  }),
+}));
+
 function renderVerifyEmail(initialEntry: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>

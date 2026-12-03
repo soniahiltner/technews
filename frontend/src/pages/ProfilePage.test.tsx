@@ -7,7 +7,6 @@ import { ProfilePage } from "./ProfilePage";
 const mocks = vi.hoisted(() => ({
   getLanguage: vi.fn(),
   updateLanguage: vi.fn(),
-  changeLanguage: vi.fn(),
 }));
 
 vi.mock("../hooks/useLanguagePreference", () => ({
@@ -18,10 +17,6 @@ vi.mock("../hooks/useLanguagePreference", () => ({
     getLanguage: mocks.getLanguage,
     updateLanguage: mocks.updateLanguage,
   }),
-}));
-
-vi.mock("../i18n", () => ({
-  changeLanguage: mocks.changeLanguage,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -55,6 +50,6 @@ describe("ProfilePage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar idioma" }));
 
     expect(mocks.updateLanguage).toHaveBeenCalledWith("en");
-    expect(mocks.changeLanguage).toHaveBeenCalledWith("en");
+    expect(await screen.findByRole("status")).toHaveTextContent("Idioma actualizado.");
   });
 });

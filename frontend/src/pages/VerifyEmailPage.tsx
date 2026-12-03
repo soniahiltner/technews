@@ -3,8 +3,10 @@ import { AuthCardLayout } from "../components/AuthLayout";
 import { AuthFormActions } from "../components/AuthActions";
 import { Button } from "../components/ui/button";
 import { useBackendHealth } from "../hooks/useBackendHealth";
+import { useTranslation } from "react-i18next";
 
 export function VerifyEmailPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const backendHealth = useBackendHealth();
   const error = searchParams.get("error");
@@ -12,12 +14,12 @@ export function VerifyEmailPage() {
 
   return (
     <AuthCardLayout
-      pageTitle={isSuccess ? "Correo verificado" : "Verificación fallida"}
-      cardTitle={isSuccess ? "Correo verificado" : "No se pudo verificar el correo"}
+      pageTitle={isSuccess ? t("verifySuccessTitle") : t("verifyFailureTitle")}
+      cardTitle={isSuccess ? t("verifySuccessTitle") : t("verifyFailureDescription")}
       cardDescription={
         isSuccess
-          ? "Tu dirección de correo fue confirmada correctamente."
-          : "El enlace no es válido, ya fue utilizado o ha caducado."
+          ? t("verifySuccessDescription")
+          : t("verifyFailureCardDescription")
       }
       health={backendHealth}
       children={null}
@@ -25,12 +27,12 @@ export function VerifyEmailPage() {
         <div className="mt-4">
           {isSuccess ? (
             <Button asChild>
-              <Link to="/login">Iniciar sesión</Link>
+              <Link to="/login">{t("loginTitle")}</Link>
             </Button>
           ) : (
             <AuthFormActions
-              prompt="¿Necesitas acceder?"
-              linkLabel="Ir al inicio de sesión"
+              prompt={t("verifyNeedAccess")}
+              linkLabel={t("verifyGoLogin")}
               to="/login"
             />
           )}

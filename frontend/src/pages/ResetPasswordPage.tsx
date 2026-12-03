@@ -12,23 +12,24 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
+import { useTranslation } from "react-i18next";
 
-const resetPasswordSchema = z
-  .object({
-    password: z
-      .string()
-      .min(1, "La contraseña es obligatoria.")
-      .min(8, "La contraseña debe tener al menos 8 caracteres."),
-    confirmPassword: z.string().min(1, "Confirma la contraseña."),
-  })
-  .refine((values) => values.password === values.confirmPassword, {
-    message: "Las contraseñas no coinciden.",
-    path: ["confirmPassword"],
-  });
-
-type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+type ResetPasswordFormValues = { password: string; confirmPassword: string };
 
 export function ResetPasswordPage() {
+  const { t } = useTranslation();
+  const resetPasswordSchema = z
+    .object({
+      password: z
+        .string()
+        .min(1, t("passwordRequired"))
+        .min(8, t("passwordMin")),
+      confirmPassword: z.string().min(1, t("confirmPasswordRequired")),
+    })
+    .refine((values) => values.password === values.confirmPassword, {
+      message: t("passwordsMismatch"),
+      path: ["confirmPassword"],
+    });
   const [searchParams] = useSearchParams();
   const backendHealth = useBackendHealth();
   const [success, setSuccess] = useState(false);
@@ -48,12 +49,12 @@ export function ResetPasswordPage() {
     setErrorMessage("");
 
     if (!token) {
-      setErrorMessage("El enlace no está disponible.");
+      setErrorMessage(t("resetInvalidDescription"));
       return;
     }
 
     if (backendHealth === "down") {
-      setErrorMessage("El backend no está disponible. Inténtalo de nuevo.");
+      setErrorMessage(t("backendDownAction"));
       return;
     }
 
@@ -63,7 +64,7 @@ export function ResetPasswordPage() {
     });
 
     if (error) {
-      setErrorMessage("El enlace no es válido, ya fue utilizado o ha caducado.");
+      setErrorMessage(t("resetInvalidDescription"));
       return;
     }
 
@@ -73,16 +74,16 @@ export function ResetPasswordPage() {
   if (invalidToken && !success) {
     return (
       <AuthCardLayout
-        pageTitle="Enlace no disponible"
-        cardTitle="El enlace no está disponible"
-        cardDescription="El enlace no es válido, ya fue utilizado o ha caducado."
+        pageTitle={t("resetInvalidTitle")}
+        cardTitle={t("resetInvalidTitle")}
+        cardDescription={t("resetInvalidDescription")}
         health={backendHealth}
         children={null}
         footer={
           <AuthFormActions
-            prompt="Solicita otro enlace desde"
+            prompt={t("requestAnotherLink")}
             to="/forgot-password"
-            linkLabel="Recuperar contraseña"
+            linkLabel={t("forgotPasswordTitle")}
           />
         }
       />
@@ -92,15 +93,15 @@ export function ResetPasswordPage() {
   if (success) {
     return (
       <AuthCardLayout
-        pageTitle="Contraseña actualizada"
-        cardTitle="Contraseña actualizada"
-        cardDescription="Ya puedes iniciar sesión con tu nueva contraseña."
+        pageTitle={t("resetSuccessTitle")}
+        cardTitle={t("resetSuccessTitle")}
+        cardDescription={t("resetSuccessDescription")}
         health={backendHealth}
         children={null}
         footer={
           <div className="mt-4">
             <Button asChild>
-              <Link to="/login">Iniciar sesión</Link>
+              <Link to="/login">{t("loginTitle")}</Link>
             </Button>
           </div>
         }
@@ -110,23 +111,23 @@ export function ResetPasswordPage() {
 
   return (
     <AuthCardLayout
-      pageTitle="Nueva contraseña"
-      cardTitle="Establecer nueva contraseña"
-      cardDescription="Introduce una contraseña segura para tu cuenta."
+      pageTitle={t("resetNewPasswordTitle")}
+      cardTitle={t("resetNewPasswordCard")}
+      cardDescription={t("resetNewPasswordDescription")}
       health={backendHealth}
       footer={
-        <AuthFormActions prompt="¿Recordaste tu contraseña?" to="/login" linkLabel="Inicia sesión" />
+        <AuthFormActions prompt={t("rememberPassword")} to="/login" linkLabel={t("loginLink")} />
       }
     >
       <AuthForm
         onSubmit={handleSubmit(handleReset)}
         isSubmitting={isSubmitting}
         isBackendDown={backendHealth === "down"}
-        submitText="Cambiar contraseña"
-        submittingText="Cambiando..."
+        submitText={t("resetChangePassword")}
+        submittingText={t("resetChanging")}
       >
         <FormField>
-          <Label htmlFor="password">Nueva contraseña</Label>
+          <Label htmlFor="password">{t("resetNewPasswordTitle")}</Label>
           <Input
             id="password"
             type="password"
@@ -137,7 +138,7 @@ export function ResetPasswordPage() {
           <FormMessage message={errors.password?.message} />
         </FormField>
         <FormField>
-          <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
+          <Label htmlFor="confirmPassword">{t("resetConfirmPassword")}</Label>
           <Input
             id="confirmPassword"
             type="password"

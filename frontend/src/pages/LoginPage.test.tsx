@@ -23,6 +23,29 @@ vi.mock("../hooks/useBackendHealth", () => ({
   useBackendHealth: healthMock,
 }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      ({
+        loadingSession: "Cargando sesión...",
+        loginTitle: "Iniciar sesión",
+        loginDescription: "Accede para continuar en TechNews.",
+        forgotPasswordPrompt: "¿Olvidaste tu contraseña?",
+        recoverIt: "Recuperarla",
+        noAccount: "¿No tienes cuenta?",
+        registerLink: "Regístrate",
+        loginSubmit: "Entrar",
+        loggingIn: "Entrando...",
+        password: "Contraseña",
+        emailInvalid: "Introduce un email válido.",
+        passwordRequired: "La contraseña es obligatoria.",
+        passwordMin: "La contraseña debe tener al menos 8 caracteres.",
+        backendDownAction: "El backend no está disponible. Inicia el servidor e inténtalo de nuevo.",
+        loginError: "No se pudo iniciar sesión.",
+      })[key] ?? key,
+  }),
+}));
+
 vi.mock("react-router-dom", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router-dom")>();
   return {

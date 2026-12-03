@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { changeLanguage } from "../i18n";
 
 export type PreferredLanguage = "es" | "en";
 
@@ -22,6 +23,7 @@ export function useLanguagePreference() {
         const data = (await response.json()) as { language?: PreferredLanguage };
         if (!cancelled && (data.language === "es" || data.language === "en")) {
           setLanguage(data.language);
+          await changeLanguage(data.language);
         }
       } catch {
         if (!cancelled) setError("No se pudo cargar el idioma.");
@@ -52,6 +54,7 @@ export function useLanguagePreference() {
 
     const data = (await response.json()) as { language: PreferredLanguage };
     setLanguage(data.language);
+    await changeLanguage(data.language);
     return { ok: true };
   }
 

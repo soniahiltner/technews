@@ -11,23 +11,24 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
+import { useTranslation } from "react-i18next";
 
-const registerSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "El nombre es obligatorio.")
-    .min(2, "El nombre debe tener al menos 2 caracteres."),
-  email: z.email("Introduce un email válido."),
-  password: z
-    .string()
-    .min(1, "La contraseña es obligatoria.")
-    .min(8, "La contraseña debe tener al menos 8 caracteres."),
-});
-
-type RegisterFormValues = z.infer<typeof registerSchema>;
+type RegisterFormValues = { name: string; email: string; password: string };
 
 export function RegisterPage() {
+  const { t } = useTranslation();
+  const registerSchema = z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, t("nameRequired"))
+      .min(2, t("nameMin")),
+    email: z.email(t("emailInvalid")),
+    password: z
+      .string()
+      .min(1, t("passwordRequired"))
+      .min(8, t("passwordMin")),
+  });
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
   const backendHealth = useBackendHealth();
@@ -46,7 +47,7 @@ export function RegisterPage() {
   });
 
   if (isPending) {
-    return <p>Cargando sesión...</p>;
+    return <p>{t("loadingSession")}</p>;
   }
 
   if (session) {
@@ -57,7 +58,7 @@ export function RegisterPage() {
     setErrorMessage("");
 
     if (backendHealth === "down") {
-      setErrorMessage("El backend no está disponible. Inicia el servidor e inténtalo de nuevo.");
+      setErrorMessage(t("backendDownAction"));
       return;
     }
 
@@ -69,7 +70,7 @@ export function RegisterPage() {
     });
 
     if (error) {
-      setErrorMessage(error.message ?? "No se pudo completar el registro.");
+      setErrorMessage(error.message ?? t("registerError"));
       return;
     }
 
@@ -78,21 +79,21 @@ export function RegisterPage() {
 
   return (
     <AuthCardLayout
-      pageTitle="Crear cuenta"
-      cardTitle="Crear cuenta"
-      cardDescription="Regístrate para empezar a usar TechNews."
+      pageTitle={t("registerTitle")}
+      cardTitle={t("registerTitle")}
+      cardDescription={t("registerDescription")}
       health={backendHealth}
-      footer={<AuthFormActions prompt="¿Ya tienes cuenta?" to="/login" linkLabel="Inicia sesión" />}
+      footer={<AuthFormActions prompt={t("alreadyAccount")} to="/login" linkLabel={t("loginLink")} />}
     >
       <AuthForm
         onSubmit={handleSubmit(handleRegister)}
         isSubmitting={isSubmitting}
         isBackendDown={backendHealth === "down"}
-        submitText="Crear cuenta"
-        submittingText="Registrando..."
+        submitText={t("registerSubmit")}
+        submittingText={t("registering")}
       >
         <FormField>
-          <Label htmlFor="name">Nombre</Label>
+          <Label htmlFor="name">{t("name")}</Label>
           <Input
             id="name"
             type="text"
@@ -116,7 +117,7 @@ export function RegisterPage() {
         </FormField>
 
         <FormField>
-          <Label htmlFor="password">Contraseña</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Input
             id="password"
             type="password"

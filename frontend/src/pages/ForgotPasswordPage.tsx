@@ -10,14 +10,13 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
+import { useTranslation } from "react-i18next";
 
-const forgotPasswordSchema = z.object({
-  email: z.email("Introduce un email válido."),
-});
-
-type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
+type ForgotPasswordFormValues = { email: string };
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation();
+  const forgotPasswordSchema = z.object({ email: z.email(t("emailInvalid")) });
   const backendHealth = useBackendHealth();
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -35,7 +34,7 @@ export function ForgotPasswordPage() {
     setSubmitted(false);
 
     if (backendHealth === "down") {
-      setErrorMessage("El backend no está disponible. Inténtalo de nuevo.");
+      setErrorMessage(t("backendDownAction"));
       return;
     }
 
@@ -49,25 +48,25 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthCardLayout
-      pageTitle="Recuperar contraseña"
-      cardTitle="Recuperar contraseña"
-      cardDescription="Introduce tu correo y te enviaremos un enlace para cambiarla."
+      pageTitle={t("forgotPasswordTitle")}
+      cardTitle={t("forgotPasswordTitle")}
+      cardDescription={t("forgotPasswordDescription")}
       health={backendHealth}
       footer={
-        <AuthFormActions prompt="¿Recordaste tu contraseña?" to="/login" linkLabel="Inicia sesión" />
+        <AuthFormActions prompt={t("rememberPassword")} to="/login" linkLabel={t("loginLink")} />
       }
     >
       {submitted ? (
         <p role="status">
-          Si este correo existe en nuestra plataforma, recibirás un enlace para restablecer la contraseña.
+          {t("resetEmailSent")}
         </p>
       ) : (
         <AuthForm
           onSubmit={handleSubmit(handleRequest)}
           isSubmitting={isSubmitting}
           isBackendDown={backendHealth === "down"}
-          submitText="Enviar enlace"
-          submittingText="Enviando..."
+          submitText={t("sendLink")}
+          submittingText={t("sending")}
         >
           <FormField>
             <Label htmlFor="email">Email</Label>

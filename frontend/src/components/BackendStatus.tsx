@@ -1,17 +1,19 @@
 import type { BackendHealth } from "../hooks/useBackendHealth";
 import { cn } from "../lib/utils";
+import { useTranslation } from "react-i18next";
 
 type BackendStatusProps = {
   health: BackendHealth;
 };
 
 export function BackendStatus({ health }: BackendStatusProps) {
+  const { t } = useTranslation();
   const message =
     health === "up"
-      ? "Backend disponible"
+      ? t("backendUp")
       : health === "checking"
-        ? "Comprobando backend..."
-        : "Backend no disponible. Verifica que el servidor backend esté arrancado.";
+        ? t("backendChecking")
+        : t("backendDown");
 
   return (
     <p

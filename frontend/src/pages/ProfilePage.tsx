@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Label } from "../components/ui/label";
-import { changeLanguage } from "../i18n";
 import { useLanguagePreference, type PreferredLanguage } from "../hooks/useLanguagePreference";
 
 export function ProfilePage() {
@@ -24,7 +23,6 @@ export function ProfilePage() {
     const result = await updateLanguage(selectedLanguage);
     if (!result.ok) return;
 
-    await changeLanguage(selectedLanguage);
     setStatusMessage(t("languageUpdated"));
   }
 
@@ -33,12 +31,12 @@ export function ProfilePage() {
       <CardHeader>
         <CardTitle>{isSetup ? t("languageSetup") : t("language")}</CardTitle>
         <CardDescription>
-          {isSetup ? t("languageSetup") : "Elige el idioma de la interfaz y los resúmenes."}
+          {isSetup ? t("languageSetup") : t("profileDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p>Cargando idioma...</p>
+          <p>{t("loadingLanguage")}</p>
         ) : (
           <form
             className="flex flex-col gap-4"

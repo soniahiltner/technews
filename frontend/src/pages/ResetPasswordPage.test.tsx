@@ -19,6 +19,34 @@ vi.mock("../hooks/useBackendHealth", () => ({
   useBackendHealth: healthMock,
 }));
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      ({
+        passwordRequired: "La contraseña es obligatoria.",
+        passwordMin: "La contraseña debe tener al menos 8 caracteres.",
+        confirmPasswordRequired: "Confirma la contraseña.",
+        passwordsMismatch: "Las contraseñas no coinciden.",
+        resetInvalidDescription: "El enlace no es válido, ya fue utilizado o ha caducado.",
+        backendDownAction: "El backend no está disponible. Inténtalo de nuevo.",
+        resetInvalidTitle: "El enlace no está disponible",
+        requestAnotherLink: "Solicita otro enlace desde",
+        forgotPasswordTitle: "Recuperar contraseña",
+        resetSuccessTitle: "Contraseña actualizada",
+        resetSuccessDescription: "Ya puedes iniciar sesión con tu nueva contraseña.",
+        loginTitle: "Iniciar sesión",
+        rememberPassword: "¿Recordaste tu contraseña?",
+        loginLink: "Inicia sesión",
+        resetNewPasswordTitle: "Nueva contraseña",
+        resetNewPasswordCard: "Establecer nueva contraseña",
+        resetNewPasswordDescription: "Introduce una contraseña segura para tu cuenta.",
+        resetChangePassword: "Cambiar contraseña",
+        resetChanging: "Cambiando...",
+        resetConfirmPassword: "Confirmar contraseña",
+      })[key] ?? key,
+  }),
+}));
+
 function renderResetPassword(initialEntry = "/reset-password?token=valid-token") {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
@@ -40,7 +68,7 @@ describe("ResetPasswordPage", () => {
     renderResetPassword("/reset-password?error=INVALID_TOKEN");
 
     expect(
-      screen.getByRole("heading", { name: "El enlace no está disponible" }),
+      screen.getByRole("heading", { level: 1, name: "El enlace no está disponible" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Recuperar contraseña" }),

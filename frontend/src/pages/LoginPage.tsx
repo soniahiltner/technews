@@ -11,18 +11,19 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { authClient } from "../lib/auth";
+import { useTranslation } from "react-i18next";
 
-const loginSchema = z.object({
-  email: z.email("Introduce un email válido."),
-  password: z
-    .string()
-    .min(1, "La contraseña es obligatoria.")
-    .min(8, "La contraseña debe tener al menos 8 caracteres."),
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
+type LoginFormValues = { email: string; password: string };
 
 export function LoginPage() {
+  const { t } = useTranslation();
+  const loginSchema = z.object({
+    email: z.email(t("emailInvalid")),
+    password: z
+      .string()
+      .min(1, t("passwordRequired"))
+      .min(8, t("passwordMin")),
+  });
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
   const backendHealth = useBackendHealth();
@@ -40,7 +41,7 @@ export function LoginPage() {
   });
 
   if (isPending) {
-    return <p>Cargando sesión...</p>;
+    return <p>{t("loadingSession")}</p>;
   }
 
   if (session) {
@@ -51,7 +52,7 @@ export function LoginPage() {
     setErrorMessage("");
 
     if (backendHealth === "down") {
-      setErrorMessage("El backend no está disponible. Inicia el servidor e inténtalo de nuevo.");
+      setErrorMessage(t("backendDownAction"));
       return;
     }
 
@@ -61,7 +62,7 @@ export function LoginPage() {
     });
 
     if (error) {
-      setErrorMessage(error.message ?? "No se pudo iniciar sesión.");
+      setErrorMessage(error.message ?? t("loginError"));
       return;
     }
 
@@ -70,18 +71,18 @@ export function LoginPage() {
 
   return (
     <AuthCardLayout
-      pageTitle="Iniciar sesión"
-      cardTitle="Iniciar sesión"
-      cardDescription="Accede para continuar en TechNews."
+      pageTitle={t("loginTitle")}
+      cardTitle={t("loginTitle")}
+      cardDescription={t("loginDescription")}
       health={backendHealth}
       footer={
         <>
           <AuthFormActions
-            prompt="¿Olvidaste tu contraseña?"
+            prompt={t("forgotPasswordPrompt")}
             to="/forgot-password"
-            linkLabel="Recuperarla"
+            linkLabel={t("recoverIt")}
           />
-          <AuthFormActions prompt="¿No tienes cuenta?" to="/register" linkLabel="Regístrate" />
+          <AuthFormActions prompt={t("noAccount")} to="/register" linkLabel={t("registerLink")} />
         </>
       }
     >
@@ -89,8 +90,8 @@ export function LoginPage() {
         onSubmit={handleSubmit(handleLogin)}
         isSubmitting={isSubmitting}
         isBackendDown={backendHealth === "down"}
-        submitText="Entrar"
-        submittingText="Entrando..."
+        submitText={t("loginSubmit")}
+        submittingText={t("loggingIn")}
       >
         <FormField>
           <Label htmlFor="email">Email</Label>
@@ -105,7 +106,7 @@ export function LoginPage() {
         </FormField>
 
         <FormField>
-          <Label htmlFor="password">Contraseña</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Input
             id="password"
             type="password"
