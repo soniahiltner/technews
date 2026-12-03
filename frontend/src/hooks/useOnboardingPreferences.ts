@@ -1,75 +1,22 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { changeLanguage } from "../i18n";
-
-export type PreferredLanguage = "es" | "en";
-export type DigestFrequency = "daily" | "weekly" | "monthly";
-
-export type PreferenceCategory = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-};
-
-export type OnboardingResponse = {
-  isComplete: boolean;
-  completedAt: string | null;
-  language: PreferredLanguage;
-  frequency: DigestFrequency;
-  categoryIds: string[];
-  primaryCategoryId: string | null;
-  categories: PreferenceCategory[];
-};
-
-export type OnboardingPreferencesInput = {
-  language: PreferredLanguage;
-  frequency: DigestFrequency;
-  categoryIds: string[];
-  primaryCategoryId: string;
-};
+import {
+  onboardingPreferencesService,
+  type DigestFrequency,
+  type OnboardingResponse,
+  type PreferredLanguage,
+} from "../services/onboarding-preferences.service";
 
 export const onboardingPreferencesQueryKey = [
   "onboarding-preferences",
 ] as const;
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:3001";
-
-async function getOnboardingPreferences(): Promise<OnboardingResponse> {
-  const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    throw new Error("Could not load onboarding preferences.");
-  }
-
-  return (await response.json()) as OnboardingResponse;
-}
-
-async function updateOnboardingPreferences(
-  input: OnboardingPreferencesInput,
-): Promise<OnboardingResponse> {
-  const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
-    method: "PUT",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
-
-  if (!response.ok) {
-    const data = (await response.json()) as { error?: string };
-    throw new Error(data.error ?? "Could not save preferences.");
-  }
-
-  return (await response.json()) as OnboardingResponse;
-}
-
 export function useOnboardingPreferences() {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: onboardingPreferencesQueryKey,
-    queryFn: getOnboardingPreferences,
+    queryFn: onboardingPreferencesService.get,
   });
 
   const [language, setLanguage] = useState<PreferredLanguage>("es");
@@ -90,7 +37,7 @@ export function useOnboardingPreferences() {
   }, [query.data]);
 
   const mutation = useMutation({
-    mutationFn: updateOnboardingPreferences,
+    mutationFn: onboardingPreferencesService.update,
     onSuccess: async (data, input) => {
       queryClient.setQueryData<OnboardingResponse>(
         onboardingPreferencesQueryKey,

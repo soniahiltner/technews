@@ -5,22 +5,21 @@ import { ProtectedLayoutMain } from "./ProtectedLayoutMain";
 import { useLanguagePreference } from "../../hooks/useLanguagePreference";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { onboardingPreferencesQueryKey, type OnboardingResponse } from "../../hooks/useOnboardingPreferences";
+import { onboardingPreferencesQueryKey } from "../../hooks/useOnboardingPreferences";
+import {
+  onboardingPreferencesService,
+  type OnboardingResponse,
+} from "../../services/onboarding-preferences.service";
 
 export function ProtectedLayout() {
   const { data: session, isPending } = authClient.useSession();
   useLanguagePreference();
   const { t } = useTranslation();
   const location = useLocation();
-  const backendUrl = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:3001";
   const onboardingQuery = useQuery({
     queryKey: onboardingPreferencesQueryKey,
     queryFn: async (): Promise<OnboardingResponse> => {
-      const response = await fetch(`${backendUrl}/api/preferences/onboarding`, {
-        credentials: "include",
-      });
-      if (!response.ok) throw new Error("Could not load onboarding.");
-      return (await response.json()) as OnboardingResponse;
+      return onboardingPreferencesService.get();
     },
     enabled: Boolean(session),
   });

@@ -5,7 +5,7 @@ import type {
   DigestFrequency,
   PreferenceCategory,
   PreferredLanguage,
-} from "../hooks/useOnboardingPreferences";
+} from "../services/onboarding-preferences.service";
 
 type PreferencesFormProps = {
   categories: PreferenceCategory[];
