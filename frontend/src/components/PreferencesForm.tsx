@@ -42,6 +42,15 @@ export function PreferencesForm({
   const validCategoryCount = categoryIds.length >= 3 && categoryIds.length <= 5;
   const validPrimary = Boolean(primaryCategoryId) && categoryIds.includes(primaryCategoryId);
 
+  function translatedCategoryText(
+    category: PreferenceCategory,
+    field: "name" | "description",
+  ) {
+    const key = `category.${category.slug}.${field}`;
+    const translated = t(key);
+    return translated === key ? category[field] : translated;
+  }
+
   return (
     <form
       className="flex flex-col gap-6"
@@ -66,9 +75,9 @@ export function PreferencesForm({
               onClick={() => onToggleCategory(category.id)}
               aria-pressed={categoryIds.includes(category.id)}
             >
-              <strong>{category.name}</strong>
+              <strong>{translatedCategoryText(category, "name")}</strong>
               <span className="mt-1 block text-sm text-muted-foreground">
-                {category.description}
+                {translatedCategoryText(category, "description")}
               </span>
             </button>
           ))}
@@ -89,7 +98,7 @@ export function PreferencesForm({
                   checked={primaryCategoryId === categoryId}
                   onChange={() => onPrimaryCategoryChange(categoryId)}
                 />
-                {category.name}
+                {translatedCategoryText(category, "name")}
               </Label>
             );
           })}

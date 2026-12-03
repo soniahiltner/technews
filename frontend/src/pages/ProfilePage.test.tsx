@@ -83,6 +83,12 @@ vi.mock("react-i18next", () => ({
         weekly: "Semanal",
         monthly: "Mensual",
         saving: "Guardando...",
+        "category.inteligencia-artificial.name": "Inteligencia artificial",
+        "category.inteligencia-artificial.description": "IA",
+        "category.desarrollo-software.name": "Desarrollo de software",
+        "category.desarrollo-software.description": "Software",
+        "category.ciberseguridad.name": "Ciberseguridad",
+        "category.ciberseguridad.description": "Seguridad",
       })[key] ?? key,
   }),
 }));
