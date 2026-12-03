@@ -5,17 +5,63 @@ import { MemoryRouter } from "react-router-dom";
 import { ProfilePage } from "./ProfilePage";
 
 const mocks = vi.hoisted(() => ({
-  getLanguage: vi.fn(),
-  updateLanguage: vi.fn(),
+  save: vi.fn(),
+  setLanguage: vi.fn(),
+  setFrequency: vi.fn(),
+  setPrimaryCategoryId: vi.fn(),
+  toggleCategory: vi.fn(),
 }));
 
-vi.mock("../hooks/useLanguagePreference", () => ({
-  useLanguagePreference: () => ({
+vi.mock("../hooks/useOnboardingPreferences", () => ({
+  useOnboardingPreferences: () => ({
+    preferences: {
+      isComplete: true,
+      completedAt: null,
+      language: "es",
+      frequency: "daily",
+      categoryIds: [
+        "inteligencia-artificial",
+        "desarrollo-software",
+        "ciberseguridad",
+      ],
+      primaryCategoryId: "inteligencia-artificial",
+      categories: [
+        {
+          id: "inteligencia-artificial",
+          name: "Inteligencia artificial",
+          slug: "inteligencia-artificial",
+          description: "IA",
+        },
+        {
+          id: "desarrollo-software",
+          name: "Desarrollo de software",
+          slug: "desarrollo-software",
+          description: "Software",
+        },
+        {
+          id: "ciberseguridad",
+          name: "Ciberseguridad",
+          slug: "ciberseguridad",
+          description: "Seguridad",
+        },
+      ],
+    },
     language: "es",
+    setLanguage: mocks.setLanguage,
+    frequency: "daily",
+    setFrequency: mocks.setFrequency,
+    categoryIds: [
+      "inteligencia-artificial",
+      "desarrollo-software",
+      "ciberseguridad",
+    ],
+    primaryCategoryId: "inteligencia-artificial",
+    setPrimaryCategoryId: mocks.setPrimaryCategoryId,
+    toggleCategory: mocks.toggleCategory,
     isLoading: false,
+    isSaving: false,
     error: "",
-    getLanguage: mocks.getLanguage,
-    updateLanguage: mocks.updateLanguage,
+    save: mocks.save,
   }),
 }));
 
@@ -23,22 +69,45 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
       ({
-        language: "Idioma",
-        languageSetup: "Elige el idioma de tus resúmenes",
-        spanish: "Español",
-        english: "English",
+        profile: "Perfil",
+        profileDescription: "Elige el idioma de la interfaz y los resúmenes.",
+        loadingLanguage: "Cargando idioma...",
+        loadingPreferencesError: "No se pudieron cargar las preferencias.",
         saveLanguage: "Guardar idioma",
-        languageUpdated: "Idioma actualizado.",
+        interests: "Intereses",
+        interestsDescription: "Selecciona de 3 a 5 categorías.",
+        primaryInterest: "Interés principal",
+        language: "Idioma",
+        digestFrequency: "Frecuencia del resumen",
+        daily: "Diaria",
+        weekly: "Semanal",
+        monthly: "Mensual",
+        saving: "Guardando...",
       })[key] ?? key,
   }),
 }));
 
 describe("ProfilePage", () => {
   beforeEach(() => {
-    mocks.updateLanguage.mockResolvedValue({ ok: true });
+    mocks.save.mockResolvedValue({ ok: true });
   });
 
-  it("permite cambiar el idioma a inglés", async () => {
+  it("muestra categorías, idioma y frecuencia compartidos", () => {
+    render(
+      <MemoryRouter initialEntries={["/profile"]}>
+        <ProfilePage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Perfil" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Inteligencia artificial/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Español" })).toBeChecked();
+    expect(screen.getByRole("combobox")).toHaveValue("daily");
+  });
+
+  it("guarda las preferencias compartidas", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/profile"]}>
@@ -46,10 +115,8 @@ describe("ProfilePage", () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByRole("radio", { name: "English" }));
     await user.click(screen.getByRole("button", { name: "Guardar idioma" }));
 
-    expect(mocks.updateLanguage).toHaveBeenCalledWith("en");
-    expect(await screen.findByRole("status")).toHaveTextContent("Idioma actualizado.");
+    expect(mocks.save).toHaveBeenCalled();
   });
 });

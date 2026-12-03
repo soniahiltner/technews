@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 
 type PreferredLanguage = "es" | "en";
+type DigestFrequency = "daily" | "weekly" | "monthly";
 
 function getAuthenticatedUserId(res: Response) {
   return typeof res.locals.authenticatedUserId === "string"
@@ -37,6 +38,7 @@ export async function getOnboardingPreferences(_req: Request, res: Response) {
             select: {
               categoryId: true,
               isPrimary: true,
+              frequency: true,
             },
           },
         },
@@ -52,6 +54,8 @@ export async function getOnboardingPreferences(_req: Request, res: Response) {
       isComplete: user.onboardingCompletedAt !== null,
       completedAt: user.onboardingCompletedAt,
       language: user.preferredLanguage,
+      frequency:
+        user.interests.find((interest) => interest.frequency)?.frequency ?? "daily",
       categoryIds: user.interests.map((interest) => interest.categoryId),
       primaryCategoryId:
         user.interests.find((interest) => interest.isPrimary)?.categoryId ?? null,
@@ -71,11 +75,19 @@ export async function updateOnboardingPreferences(req: Request, res: Response) {
   }
 
   const language = req.body?.language as PreferredLanguage | undefined;
+  const frequency = (req.body?.frequency ?? "daily") as DigestFrequency;
   const categoryIds = req.body?.categoryIds;
   const primaryCategoryId = req.body?.primaryCategoryId as string | undefined;
 
   if (language !== "es" && language !== "en") {
     res.status(400).json({ error: "Language must be 'es' or 'en'." });
+    return;
+  }
+
+  if (frequency !== "daily" && frequency !== "weekly" && frequency !== "monthly") {
+    res.status(400).json({
+      error: "Frequency must be 'daily', 'weekly', or 'monthly'.",
+    });
     return;
   }
 
@@ -126,6 +138,7 @@ export async function updateOnboardingPreferences(req: Request, res: Response) {
           userId,
           categoryId,
           isPrimary: categoryId === primaryCategoryId,
+          frequency,
         })),
       });
 
@@ -146,6 +159,7 @@ export async function updateOnboardingPreferences(req: Request, res: Response) {
       isComplete: true,
       completedAt: user.onboardingCompletedAt,
       language: user.preferredLanguage,
+      frequency,
       categoryIds: uniqueCategoryIds,
       primaryCategoryId,
     });

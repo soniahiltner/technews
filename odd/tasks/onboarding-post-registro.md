@@ -29,3 +29,8 @@ L2. Backend scope: state field, GET onboarding preferences, and atomic PUT repla
 L3. Existing interest frequency remains daily for newly created relations; onboarding does not configure HU-12.
 L4. Migration 0005 added the nullable onboardingCompletedAt column.
 L5. Verification: Prisma generate passed, migration deploy passed, backend build passed, PostgreSQL column verified, and unauthenticated onboarding GET returned 401.
+T4. Add `/onboarding`, shared preferences form and protected routing | S1-S7 | inline | done | GREEN: full build passed; 25 frontend unit tests passed
+T5. Apply `daily`, `weekly`, or `monthly` frequency to onboarding interests | S5 | inline | done | GREEN: backend validation/persistence added; full build passed
+L6. Added a dedicated `/onboarding` page, shared PreferencesForm, useOnboardingPreferences hook, profile reuse, and protected-layout onboarding guard.
+L7. Added daily/weekly/monthly to onboarding GET/PUT and applied the selected frequency to every selected UserInterest.
+L8. Verification: `bun run build` passed and `bun run --cwd frontend test:unit` passed 25/25 tests.

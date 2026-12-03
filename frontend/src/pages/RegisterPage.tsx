@@ -74,7 +74,7 @@ export function RegisterPage() {
       return;
     }
 
-    navigate("/profile?setup=language", { replace: true });
+    navigate("/onboarding", { replace: true });
   }
 
   return (

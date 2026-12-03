@@ -1,77 +1,57 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { Label } from "../components/ui/label";
-import { useLanguagePreference, type PreferredLanguage } from "../hooks/useLanguagePreference";
+import { PreferencesForm } from "../components/PreferencesForm";
+import { useOnboardingPreferences } from "../hooks/useOnboardingPreferences";
 
 export function ProfilePage() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const isSetup = searchParams.get("setup") === "language";
-  const { language, isLoading, error, updateLanguage } = useLanguagePreference();
-  const [selectedLanguage, setSelectedLanguage] = useState<PreferredLanguage>("es");
-  const [statusMessage, setStatusMessage] = useState("");
-
-  useEffect(() => {
-    if (!isLoading) setSelectedLanguage(language);
-  }, [isLoading, language]);
+  const {
+    preferences,
+    language,
+    setLanguage,
+    frequency,
+    setFrequency,
+    categoryIds,
+    primaryCategoryId,
+    setPrimaryCategoryId,
+    toggleCategory,
+    isLoading,
+    isSaving,
+    error,
+    save,
+  } = useOnboardingPreferences();
 
   async function handleSave() {
-    setStatusMessage("");
-    const result = await updateLanguage(selectedLanguage);
-    if (!result.ok) return;
-
-    setStatusMessage(t("languageUpdated"));
+    await save();
   }
 
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle>{isSetup ? t("languageSetup") : t("language")}</CardTitle>
-        <CardDescription>
-          {isSetup ? t("languageSetup") : t("profileDescription")}
-        </CardDescription>
+        <CardTitle>{t("profile")}</CardTitle>
+        <CardDescription>{t("profileDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
           <p>{t("loadingLanguage")}</p>
+        ) : !preferences ? (
+          <p role="alert">{error || t("loadingPreferencesError")}</p>
         ) : (
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleSave();
-            }}
-          >
-            <div className="flex gap-6">
-              <Label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="language"
-                  value="es"
-                  checked={selectedLanguage === "es"}
-                  onChange={() => setSelectedLanguage("es")}
-                />
-                {t("spanish")}
-              </Label>
-              <Label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="language"
-                  value="en"
-                  checked={selectedLanguage === "en"}
-                  onChange={() => setSelectedLanguage("en")}
-                />
-                {t("english")}
-              </Label>
-            </div>
-            <Button type="submit">{t("saveLanguage")}</Button>
-            {(error || statusMessage) && (
-              <p role="status">{error || statusMessage}</p>
-            )}
-          </form>
+          <PreferencesForm
+            categories={preferences.categories}
+            categoryIds={categoryIds}
+            primaryCategoryId={primaryCategoryId}
+            language={language}
+            frequency={frequency}
+            isSaving={isSaving}
+            error={error}
+            onToggleCategory={toggleCategory}
+            onPrimaryCategoryChange={setPrimaryCategoryId}
+            onLanguageChange={setLanguage}
+            onFrequencyChange={setFrequency}
+            onSubmit={() => void handleSave()}
+            submitLabel={t("saveLanguage")}
+          />
         )}
       </CardContent>
     </Card>
