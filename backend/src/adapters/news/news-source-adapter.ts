@@ -15,6 +15,6 @@ export type NewsAdapterOptions = {
 };
 
 export interface NewsSourceAdapter {
-  readonly sourceSlug: "hacker-news";
+  readonly sourceSlug: string;
   fetchNews(options?: NewsAdapterOptions): Promise<NormalizedNewsItem[]>;
 }

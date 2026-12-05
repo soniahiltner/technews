@@ -10,13 +10,57 @@ export type NewsIngestionResult = {
   itemsUpdated: number;
 };
 
+export type NewsIngestionBatchResult = {
+  results: NewsIngestionResult[];
+  failures: Array<{ sourceSlug: string; error: string }>;
+};
+
+type NewsItemTransaction = {
+  newsItem: {
+    findUnique(args: {
+      where: { sourceId_externalId: { sourceId: string; externalId: string } };
+      select: { id: true };
+    }): Promise<{ id: string } | null>;
+    upsert(args: {
+      where: { sourceId_externalId: { sourceId: string; externalId: string } };
+      create: Record<string, unknown>;
+      update: Record<string, unknown>;
+    }): Promise<unknown>;
+  };
+};
+
+export type NewsIngestionPrisma = {
+  newsSource: {
+    findUnique(args: {
+      where: { slug: string };
+    }): Promise<{ id: string; slug: string; active: boolean } | null>;
+  };
+  newsIngestionRun: {
+    create(args: {
+      data: {
+        id: string;
+        sourceId: string;
+        status: "running";
+      };
+    }): Promise<{ id: string }>;
+    update(args: {
+      where: { id: string };
+      data: Record<string, unknown>;
+    }): Promise<unknown>;
+  };
+  $transaction<T>(
+    callback: (tx: NewsItemTransaction) => Promise<T>,
+  ): Promise<T>;
+};
+
 export class NewsIngestionService {
   constructor(
     private readonly adapter: NewsSourceAdapter = new HackerNewsAdapter(),
+    private readonly db: NewsIngestionPrisma = prisma as unknown as NewsIngestionPrisma,
   ) {}
 
   async ingest(options: NewsAdapterOptions = {}): Promise<NewsIngestionResult> {
-    const source = await prisma.newsSource.findUnique({
+    const source = await this.db.newsSource.findUnique({
       where: { slug: this.adapter.sourceSlug },
     });
 
@@ -32,7 +76,7 @@ export class NewsIngestionService {
       );
     }
 
-    const run = await prisma.newsIngestionRun.create({
+    const run = await this.db.newsIngestionRun.create({
       data: {
         id: randomUUID(),
         sourceId: source.id,
@@ -45,7 +89,7 @@ export class NewsIngestionService {
       let itemsCreated = 0;
       let itemsUpdated = 0;
 
-      await prisma.$transaction(async (tx) => {
+      await this.db.$transaction(async (tx) => {
         for (const item of items) {
           const existing = await tx.newsItem.findUnique({
             where: {
@@ -98,7 +142,7 @@ export class NewsIngestionService {
         }
       });
 
-      await prisma.newsIngestionRun.update({
+      await this.db.newsIngestionRun.update({
         where: { id: run.id },
         data: {
           status: "succeeded",
@@ -120,7 +164,7 @@ export class NewsIngestionService {
       const message =
         error instanceof Error ? error.message : "Unknown ingestion error.";
 
-      await prisma.newsIngestionRun.update({
+      await this.db.newsIngestionRun.update({
         where: { id: run.id },
         data: {
           status: "failed",
@@ -131,5 +175,30 @@ export class NewsIngestionService {
 
       throw error;
     }
+  }
+
+  async ingestSources(
+    adapters: NewsSourceAdapter[],
+    options: NewsAdapterOptions = {},
+  ): Promise<NewsIngestionBatchResult> {
+    const results: NewsIngestionResult[] = [];
+    const failures: NewsIngestionBatchResult["failures"] = [];
+
+    for (const adapter of adapters) {
+      const sourceService = new NewsIngestionService(adapter, this.db);
+      try {
+        results.push(await sourceService.ingest(options));
+      } catch (error) {
+        failures.push({
+          sourceSlug: adapter.sourceSlug,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Unknown ingestion error.",
+        });
+      }
+    }
+
+    return { results, failures };
   }
 }

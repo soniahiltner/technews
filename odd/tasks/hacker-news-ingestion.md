@@ -20,9 +20,11 @@ S7. The adapter remains database-free.
 T1. Add Hacker News normalized adapter | S2-S7 | inline | done | GREEN: real top-story probe passed
 T2. Add NewsIngestionService Prisma persistence | S1-S6 | inline | done | GREEN: first ingest created 5, rerun updated 5
 T3. Register adapter exports and repository convention | S7 | inline | done | GREEN: backend build passed
+T4. Add parsing, persistence and partial-failure tests | S1-S7 | inline | done | GREEN: 6 backend tests passed
 
 ## Log
 
 L1. "implementa el modelo para guardarlo en la base de datos"
 L2. `NewsIngestionService` uses `hacker-news` source, creates a running run, fetches normalized items, and upserts each `(sourceId, externalId)`.
 L3. First run created 5 items; second run found 5 items and updated 5 items without increasing row count.
+L4. Vitest backend suite covers valid/invalid HN payloads, first and rerun upserts, and batch continuation after a source failure.

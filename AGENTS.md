@@ -10,10 +10,12 @@
 - Build backend: `bun run --cwd backend build`
 - Build frontend: `bun run --cwd frontend build`
 - Run frontend unit tests: `bun run --cwd frontend test:unit`
+- Run backend unit tests: `bun run --cwd backend test`
 - Start production processes: `bun run start`
 - Prisma: `bun run --cwd backend db:generate`, `db:migrate`, `db:deploy`, or `db:studio`
+- Backend tests: `bun run --cwd backend test`
 - Playwright E2E: install Chromium with `bun run test:e2e:install`; set `TEST_DATABASE_URL`, then run `bun run test:e2e`.
-- No lint or backend unit/integration test script is currently configured.
+- No lint or backend integration test script is currently configured.
 
 ## Architecture
 
