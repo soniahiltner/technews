@@ -21,6 +21,8 @@ model User {
   sessions      Session[]
   accounts      Account[]
   interests     UserInterest[]
+  digests       Digest[]
+  newsDeliveries NewsDelivery[]
 
   @@unique([email])
   @@map("user")
@@ -117,6 +119,8 @@ model NewsItem {
   categories       NewsItemCategory[]
   contentReviews   NewsContentReview[]
   summaries        NewsSummary[]
+  digestItems      DigestNewsItem[]
+  deliveries       NewsDelivery[]
   duplicatePrimary NewsDuplicateGroup[]    @relation("DuplicatePrimary")
   duplicateMembers NewsDuplicateMember[]
 
@@ -231,6 +235,85 @@ model NewsDuplicateMember {
   @@id([groupId, newsItemId])
   @@unique([newsItemId])
   @@map("news_duplicate_member")
+}
+
+enum DigestStatus {
+  draft
+  ready
+  sent
+  failed
+
+  @@map("DigestStatus")
+}
+
+enum DigestRelation {
+  direct
+  related
+
+  @@map("DigestRelation")
+}
+
+enum NewsDeliveryStatus {
+  pending
+  sent
+  failed
+
+  @@map("NewsDeliveryStatus")
+}
+
+model Digest {
+  id          String        @id
+  userId      String
+  status      DigestStatus  @default(draft)
+  language    PreferredLanguage
+  frequency   DigestFrequency
+  scheduledAt DateTime
+  sentAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       DigestNewsItem[]
+  deliveries  NewsDelivery[]
+
+  @@index([userId, scheduledAt])
+  @@index([status, scheduledAt])
+  @@map("digest")
+}
+
+model DigestNewsItem {
+  digestId   String
+  newsItemId String
+  position   Int
+  relation   DigestRelation
+  createdAt  DateTime @default(now())
+  digest     Digest   @relation(fields: [digestId], references: [id], onDelete: Cascade)
+  newsItem   NewsItem @relation(fields: [newsItemId], references: [id], onDelete: Restrict)
+
+  @@id([digestId, newsItemId])
+  @@unique([digestId, position])
+  @@index([newsItemId])
+  @@map("digest_news_item")
+}
+
+model NewsDelivery {
+  id         String              @id
+  digestId   String?
+  userId     String
+  newsItemId String
+  status     NewsDeliveryStatus  @default(pending)
+  frequency  DigestFrequency
+  sentAt     DateTime?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  digest     Digest?             @relation(fields: [digestId], references: [id], onDelete: SetNull)
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  newsItem   NewsItem            @relation(fields: [newsItemId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, newsItemId])
+  @@index([userId, sentAt])
+  @@index([newsItemId, status])
+  @@index([digestId])
+  @@map("news_delivery")
 }
 
 enum DigestFrequency {
