@@ -24,6 +24,7 @@
 - Frontend entry: `frontend/src/main.tsx`; routing/auth guards: `frontend/src/App.tsx`; auth client: `frontend/src/lib/auth.ts`.
 - Backend preferences are split by responsibility: `routes/` only declares HTTP routes, `controllers/preferences/` owns request handling and Prisma work, `middleware/` owns session and error handling.
 - News ingestion adapters live in `backend/src/adapters/news/`; each adapter implements `NewsSourceAdapter`, returns normalized items, and has no database writes.
+- Persist normalized news through `NewsIngestionService`; the service owns ingestion runs and `NewsItem` upserts, while adapters remain database-free.
 - Frontend server state uses TanStack Query; onboarding and profile share the same onboarding query key.
 - Frontend HTTP calls for onboarding use the shared Axios instance in `frontend/src/lib/api.ts` and `frontend/src/services/`.
 

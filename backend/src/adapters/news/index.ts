@@ -4,3 +4,4 @@ export type {
   NewsSourceAdapter,
   NormalizedNewsItem,
 } from "./news-source-adapter.js";
+export { NewsIngestionService } from "./news-ingestion-service.js";
