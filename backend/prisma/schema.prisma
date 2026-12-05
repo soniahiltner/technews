@@ -116,6 +116,7 @@ model NewsItem {
   source           NewsSource             @relation(fields: [sourceId], references: [id], onDelete: Restrict)
   categories       NewsItemCategory[]
   contentReviews   NewsContentReview[]
+  summaries        NewsSummary[]
   duplicatePrimary NewsDuplicateGroup[]    @relation("DuplicatePrimary")
   duplicateMembers NewsDuplicateMember[]
 
@@ -124,6 +125,42 @@ model NewsItem {
   @@index([sourceId, publishedAt])
   @@index([deletedAt])
   @@map("news_item")
+}
+
+enum SummaryLanguage {
+  es
+  en
+
+  @@map("SummaryLanguage")
+}
+
+enum NewsSummaryStatus {
+  pending
+  succeeded
+  failed
+  fallback
+
+  @@map("NewsSummaryStatus")
+}
+
+model NewsSummary {
+  id               String            @id
+  newsItemId       String
+  language         SummaryLanguage
+  status           NewsSummaryStatus @default(pending)
+  content          String?
+  provider         String?
+  model            String?
+  sourceFingerprint String
+  errorMessage     String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  newsItem         NewsItem          @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+
+  @@unique([newsItemId, language])
+  @@index([status, language])
+  @@index([newsItemId, sourceFingerprint])
+  @@map("news_summary")
 }
 
 model NewsItemCategory {

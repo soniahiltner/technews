@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "../../lib/prisma.js";
 import { HackerNewsAdapter } from "./hacker-news-adapter.js";
 import type { NewsAdapterOptions, NewsSourceAdapter } from "./news-source-adapter.js";
+import { getLlmConfig } from "../../config/llm.js";
+import { OpenAiCompatibleSummaryProvider } from "../../enrichment/openai-compatible-summary-provider.js";
+import { NewsEnrichmentService } from "../../enrichment/news-enrichment-service.js";
 
 export type NewsIngestionResult = {
   runId: string;
@@ -25,7 +28,7 @@ type NewsItemTransaction = {
       where: { sourceId_externalId: { sourceId: string; externalId: string } };
       create: Record<string, unknown>;
       update: Record<string, unknown>;
-    }): Promise<unknown>;
+    }): Promise<{ id: string }>;
   };
 };
 
@@ -34,6 +37,12 @@ export type NewsIngestionPrisma = {
     findUnique(args: {
       where: { slug: string };
     }): Promise<{ id: string; slug: string; active: boolean } | null>;
+  };
+  newsItem: {
+    findUnique(args: {
+      where: { sourceId_externalId: { sourceId: string; externalId: string } };
+      select: { id: true };
+    }): Promise<{ id: string } | null>;
   };
   newsIngestionRun: {
     create(args: {
@@ -58,6 +67,30 @@ export class NewsIngestionService {
     private readonly adapter: NewsSourceAdapter = new HackerNewsAdapter(),
     private readonly db: NewsIngestionPrisma = prisma as unknown as NewsIngestionPrisma,
   ) {}
+
+  private async enrichPersistedNewsItem(input: {
+    newsItemId: string;
+    title: string;
+    description: string | null;
+    url: string;
+  }) {
+    try {
+      const config = getLlmConfig();
+      const provider = config.apiKey
+        ? new OpenAiCompatibleSummaryProvider({
+            apiKey: config.apiKey,
+            baseUrl: config.baseUrl,
+            model: config.model,
+            timeoutMs: config.timeoutMs,
+            maxOutputChars: config.maxOutputChars,
+          })
+        : null;
+      const service = new NewsEnrichmentService(provider);
+      await service.enrichNewsItem(input);
+    } catch (error) {
+      console.error("Failed to enrich ingested news item", input.newsItemId, error);
+    }
+  }
 
   async ingest(options: NewsAdapterOptions = {}): Promise<NewsIngestionResult> {
     const source = await this.db.newsSource.findUnique({
@@ -101,7 +134,7 @@ export class NewsIngestionService {
             select: { id: true },
           });
 
-          await tx.newsItem.upsert({
+          const persistedItem = await tx.newsItem.upsert({
             where: {
               sourceId_externalId: {
                 sourceId: source.id,
@@ -141,6 +174,27 @@ export class NewsIngestionService {
           }
         }
       });
+
+      for (const item of items) {
+        const persistedItem = await this.db.newsItem?.findUnique?.({
+          where: {
+            sourceId_externalId: {
+              sourceId: source.id,
+              externalId: item.externalId,
+            },
+          },
+          select: { id: true },
+        });
+
+        if (!persistedItem) continue;
+
+        await this.enrichPersistedNewsItem({
+          newsItemId: persistedItem.id,
+          title: item.title,
+          description: item.description,
+          url: item.url,
+        });
+      }
 
       await this.db.newsIngestionRun.update({
         where: { id: run.id },
