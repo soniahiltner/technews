@@ -16,6 +16,9 @@ model User {
   image         String?
   preferredLanguage PreferredLanguage @default(es)
   onboardingCompletedAt DateTime?
+  digestFrequency DigestFrequency @default(daily)
+  digestPausedAt DateTime?
+  digestPausedUntil DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
@@ -326,7 +329,6 @@ model UserInterest {
   userId     String
   categoryId String
   isPrimary  Boolean  @default(false)
-  frequency  DigestFrequency @default(daily)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -5,6 +5,7 @@ import { auth } from "./lib/auth.js";
 import { getFrontendOrigins } from "./lib/frontend-origins.js";
 import { languagePreferencesRouter } from "./routes/language-preferences.js";
 import { onboardingPreferencesRouter } from "./routes/onboarding-preferences.js";
+import { deliveryPreferencesRouter } from "./routes/delivery-preferences.js";
 import {
   genericErrorHandler,
   httpErrorHandler,
@@ -66,6 +67,7 @@ app.use((_req, res, next) => {
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use("/api/preferences", languagePreferencesRouter);
 app.use("/api/preferences", onboardingPreferencesRouter);
+app.use("/api/preferences", deliveryPreferencesRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });

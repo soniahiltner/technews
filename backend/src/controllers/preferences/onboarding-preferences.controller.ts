@@ -16,9 +16,10 @@ export async function getOnboardingPreferences(_req: Request, res: Response) {
       where: { id: userId },
       select: {
         preferredLanguage: true,
+        digestFrequency: true,
         onboardingCompletedAt: true,
         interests: {
-          select: { categoryId: true, isPrimary: true, frequency: true },
+          select: { categoryId: true, isPrimary: true },
         },
       },
     }),
@@ -32,8 +33,7 @@ export async function getOnboardingPreferences(_req: Request, res: Response) {
     isComplete: user.onboardingCompletedAt !== null,
     completedAt: user.onboardingCompletedAt,
     language: user.preferredLanguage,
-    frequency:
-      user.interests.find((interest) => interest.frequency)?.frequency ?? "daily",
+    frequency: user.digestFrequency,
     categoryIds: user.interests.map((interest) => interest.categoryId),
     primaryCategoryId:
       user.interests.find((interest) => interest.isPrimary)?.categoryId ?? null,
@@ -66,13 +66,13 @@ export async function updateOnboardingPreferences(req: Request, res: Response) {
         userId,
         categoryId,
         isPrimary: categoryId === primaryCategoryId,
-        frequency,
       })),
     });
     return tx.user.update({
       where: { id: userId },
       data: {
         preferredLanguage: language,
+        digestFrequency: frequency,
         onboardingCompletedAt: new Date(),
       },
       select: {
