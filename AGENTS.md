@@ -28,6 +28,7 @@
 - News ingestion adapters live in `backend/src/adapters/news/`; each adapter implements `NewsSourceAdapter`, returns normalized items, and has no database writes.
 - Persist normalized news through `NewsIngestionService`; the service owns ingestion runs and `NewsItem` upserts, while adapters remain database-free.
 - News summary enrichment lives in `backend/src/enrichment/`; provider failures persist fallback summaries and never fail the ingestion run.
+- Email templates live in `backend/src/lib/email/`; digest HTML/text builders are pure functions and must not send or persist anything.
 - Frontend server state uses TanStack Query; onboarding and profile share the same onboarding query key.
 - Frontend HTTP calls for onboarding use the shared Axios instance in `frontend/src/lib/api.ts` and `frontend/src/services/`.
 

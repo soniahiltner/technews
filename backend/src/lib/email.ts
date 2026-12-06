@@ -1,6 +1,16 @@
 import { Resend } from "resend";
 import { buildPasswordResetEmailHtml } from "./email/password-reset-email.js";
 import { buildVerificationEmailHtml } from "./email/verification-email.js";
+export {
+  buildDigestEmailHtml,
+  buildDigestEmailText,
+} from "./email/digest-email.js";
+export type {
+  DigestTemplateFrequency,
+  DigestTemplateItem,
+  DigestTemplateLanguage,
+  DigestTemplateParams,
+} from "./email/digest-email.js";
 
 type VerificationEmailParams = {
   email: string;
