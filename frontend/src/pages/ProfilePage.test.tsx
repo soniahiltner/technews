@@ -74,6 +74,8 @@ vi.mock("react-i18next", () => ({
         loadingLanguage: "Cargando idioma...",
         loadingPreferencesError: "No se pudieron cargar las preferencias.",
         saveLanguage: "Guardar idioma",
+        savePreferences: "Guardar preferencias",
+        backToHome: "Volver al inicio",
         interests: "Intereses",
         interestsDescription: "Selecciona de 3 a 5 categorías.",
         primaryInterest: "Interés principal",
@@ -121,8 +123,9 @@ describe("ProfilePage", () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Guardar idioma" }));
+    await user.click(screen.getByRole("button", { name: "Guardar preferencias" }));
 
     expect(mocks.save).toHaveBeenCalled();
   });
+
 });

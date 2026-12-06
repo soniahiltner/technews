@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { onboardingPreferencesQueryKey } from "../../hooks/useOnboardingPreferences";
 import { setAuthenticatedSessionActive } from "../../lib/auth-session-state";
+import { House } from "lucide-react";
 
 export function ProtectedLayoutActions() {
   const navigate = useNavigate();
@@ -34,6 +35,11 @@ export function ProtectedLayoutActions() {
   return (
     <div className="top-nav-actions">
       <ThemeToggle />
+      <Button asChild variant="outline" size="icon" title={t("backToHome")}>
+        <Link to="/" aria-label={t("backToHome")}>
+          <House className="size-4" />
+        </Link>
+      </Button>
       <Button asChild variant="outline">
         <Link to="/profile">{t("profile")}</Link>
       </Button>

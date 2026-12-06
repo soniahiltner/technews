@@ -26,7 +26,7 @@ export function ProfilePage() {
   }
 
   return (
-    <Card className="max-w-2xl">
+    <Card className="w-full max-w-5xl">
       <CardHeader>
         <CardTitle>{t("profile")}</CardTitle>
         <CardDescription>{t("profileDescription")}</CardDescription>
@@ -37,21 +37,23 @@ export function ProfilePage() {
         ) : !preferences ? (
           <p role="alert">{error || t("loadingPreferencesError")}</p>
         ) : (
-          <PreferencesForm
-            categories={preferences.categories}
-            categoryIds={categoryIds}
-            primaryCategoryId={primaryCategoryId}
-            language={language}
-            frequency={frequency}
-            isSaving={isSaving}
-            error={error}
-            onToggleCategory={toggleCategory}
-            onPrimaryCategoryChange={setPrimaryCategoryId}
-            onLanguageChange={setLanguage}
-            onFrequencyChange={setFrequency}
-            onSubmit={() => void handleSave()}
-            submitLabel={t("saveLanguage")}
-          />
+          <>
+            <PreferencesForm
+              categories={preferences.categories}
+              categoryIds={categoryIds}
+              primaryCategoryId={primaryCategoryId}
+              language={language}
+              frequency={frequency}
+              isSaving={isSaving}
+              error={error}
+              onToggleCategory={toggleCategory}
+              onPrimaryCategoryChange={setPrimaryCategoryId}
+              onLanguageChange={setLanguage}
+              onFrequencyChange={setFrequency}
+              onSubmit={() => void handleSave()}
+              submitLabel={t("savePreferences")}
+            />
+          </>
         )}
       </CardContent>
     </Card>
