@@ -277,6 +277,8 @@ model Digest {
   user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       DigestNewsItem[]
   deliveries  NewsDelivery[]
+  deliveryJob DigestDeliveryJob?
+  deliveryAttempts DigestDeliveryAttempt[]
 
   @@index([userId, scheduledAt])
   @@index([status, scheduledAt])
@@ -317,6 +319,60 @@ model NewsDelivery {
   @@index([newsItemId, status])
   @@index([digestId])
   @@map("news_delivery")
+}
+
+enum DigestDeliveryJobStatus {
+  queued
+  processing
+  sent
+  failed
+
+  @@map("DigestDeliveryJobStatus")
+}
+
+enum DigestDeliveryAttemptStatus {
+  sent
+  failed
+
+  @@map("DigestDeliveryAttemptStatus")
+}
+
+model DigestDeliveryJob {
+  id            String                   @id
+  digestId      String
+  status        DigestDeliveryJobStatus  @default(queued)
+  attempts      Int                      @default(0)
+  maxAttempts   Int                      @default(3)
+  nextAttemptAt DateTime                 @default(now())
+  lockedAt      DateTime?
+  lastError     String?
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  digest        Digest                   @relation(fields: [digestId], references: [id], onDelete: Cascade)
+  attemptsList  DigestDeliveryAttempt[]
+
+  @@unique([digestId])
+  @@index([status, nextAttemptAt])
+  @@index([lockedAt])
+  @@map("digest_delivery_job")
+}
+
+model DigestDeliveryAttempt {
+  id                String                     @id
+  digestId          String
+  digestDeliveryJobId String
+  attemptNumber     Int
+  status            DigestDeliveryAttemptStatus
+  providerMessageId String?
+  errorMessage      String?
+  createdAt         DateTime                   @default(now())
+  digest            Digest                     @relation(fields: [digestId], references: [id], onDelete: Cascade)
+  job               DigestDeliveryJob          @relation(fields: [digestDeliveryJobId], references: [id], onDelete: Cascade)
+
+  @@unique([digestDeliveryJobId, attemptNumber])
+  @@index([digestId, attemptNumber])
+  @@index([status, createdAt])
+  @@map("digest_delivery_attempt")
 }
 
 enum DigestFrequency {

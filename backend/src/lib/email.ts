@@ -22,6 +22,50 @@ type PasswordResetEmailParams = {
   url: string;
 };
 
+type DigestEmailParams = {
+  email: string;
+  subject: string;
+  html: string;
+  text: string;
+};
+
+export async function sendDigestEmail({
+  email,
+  subject,
+  html,
+  text,
+}: DigestEmailParams): Promise<{ id: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
+
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is required to send digest emails");
+  }
+
+  if (!from) {
+    throw new Error("EMAIL_FROM is required to send digest emails");
+  }
+
+  const resend = new Resend(apiKey);
+  const { data, error } = await resend.emails.send({
+    from,
+    to: [email],
+    subject,
+    html,
+    text,
+  });
+
+  if (error) {
+    throw new Error(`Resend failed to send digest email: ${error.message}`);
+  }
+
+  if (!data?.id) {
+    throw new Error("Resend did not return a provider message ID.");
+  }
+
+  return { id: data.id };
+}
+
 export async function sendVerificationEmail({
   email,
   url,
