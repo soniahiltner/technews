@@ -17,7 +17,7 @@ export function useOnboardingPreferences() {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: onboardingPreferencesQueryKey,
-    queryFn: onboardingPreferencesService.get,
+    queryFn: ({ signal }) => onboardingPreferencesService.get(signal),
   });
 
   const [language, setLanguage] = useState<PreferredLanguage>("es");

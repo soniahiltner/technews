@@ -15,6 +15,7 @@ import {
   createLoginSchema,
   type LoginFormValues,
 } from "../schemas/auth";
+import { setAuthenticatedSessionActive } from "../lib/auth-session-state";
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -69,6 +70,7 @@ export function LoginPage() {
       return;
     }
 
+    setAuthenticatedSessionActive(true);
     navigate("/", { replace: true });
   }
 

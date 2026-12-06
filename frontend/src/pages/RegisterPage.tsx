@@ -15,6 +15,7 @@ import {
   createRegisterSchema,
   type RegisterFormValues,
 } from "../schemas/auth";
+import { setAuthenticatedSessionActive } from "../lib/auth-session-state";
 
 export function RegisterPage() {
   const { t } = useTranslation();
@@ -72,6 +73,7 @@ export function RegisterPage() {
       return;
     }
 
+    setAuthenticatedSessionActive(true);
     navigate("/onboarding", { replace: true });
   }
 

@@ -4,17 +4,28 @@ import { authClient } from "../../lib/auth";
 import { ThemeToggle } from "../theme-toggle";
 import { Button } from "../ui/button";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
+import { onboardingPreferencesQueryKey } from "../../hooks/useOnboardingPreferences";
+import { setAuthenticatedSessionActive } from "../../lib/auth-session-state";
 
 export function ProtectedLayoutActions() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function handleLogout() {
     setIsLoggingOut(true);
     try {
-      await authClient.signOut();
+      setAuthenticatedSessionActive(false);
+      await queryClient.cancelQueries({
+        queryKey: onboardingPreferencesQueryKey,
+      });
+      queryClient.removeQueries({
+        queryKey: onboardingPreferencesQueryKey,
+      });
       navigate("/login", { replace: true });
+      await authClient.signOut();
     } finally {
       setIsLoggingOut(false);
     }

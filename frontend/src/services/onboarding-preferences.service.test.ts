@@ -33,7 +33,10 @@ describe("onboardingPreferencesService", () => {
     apiMocks.get.mockResolvedValue({ data });
 
     await expect(onboardingPreferencesService.get()).resolves.toEqual(data);
-    expect(apiMocks.get).toHaveBeenCalledWith("/api/preferences/onboarding");
+    expect(apiMocks.get).toHaveBeenCalledWith(
+      "/api/preferences/onboarding",
+      { signal: undefined },
+    );
   });
 
   it("actualiza las preferencias mediante el cliente compartido", async () => {

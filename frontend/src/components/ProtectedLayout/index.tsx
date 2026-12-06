@@ -2,9 +2,10 @@ import { Navigate, useLocation } from "react-router-dom";
 import { authClient } from "../../lib/auth";
 import { ProtectedLayoutHeader } from "./ProtectedLayoutHeader";
 import { ProtectedLayoutMain } from "./ProtectedLayoutMain";
-import { useLanguagePreference } from "../../hooks/useLanguagePreference";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { changeLanguage } from "../../i18n";
 import { onboardingPreferencesQueryKey } from "../../hooks/useOnboardingPreferences";
 import {
   onboardingPreferencesService,
@@ -13,16 +14,21 @@ import {
 
 export function ProtectedLayout() {
   const { data: session, isPending } = authClient.useSession();
-  useLanguagePreference();
   const { t } = useTranslation();
   const location = useLocation();
   const onboardingQuery = useQuery({
     queryKey: onboardingPreferencesQueryKey,
-    queryFn: async (): Promise<OnboardingResponse> => {
-      return onboardingPreferencesService.get();
+    queryFn: async ({ signal }): Promise<OnboardingResponse> => {
+      return onboardingPreferencesService.get(signal);
     },
     enabled: Boolean(session),
   });
+
+  useEffect(() => {
+    if (onboardingQuery.data?.language) {
+      void changeLanguage(onboardingQuery.data.language);
+    }
+  }, [onboardingQuery.data?.language]);
 
   if (isPending) {
     return <p>{t("loadingSession")}</p>;

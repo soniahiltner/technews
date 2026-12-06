@@ -1,4 +1,5 @@
 import { api } from "../lib/api";
+import { isAuthenticatedSessionActive } from "../lib/auth-session-state";
 import {
   onboardingPreferencesInputSchema,
   onboardingResponseSchema,
@@ -27,10 +28,14 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export const onboardingPreferencesService = {
-  async get(): Promise<OnboardingResponse> {
+  async get(signal?: AbortSignal): Promise<OnboardingResponse> {
+    if (!isAuthenticatedSessionActive()) {
+      throw new Error("Authenticated session ended.");
+    }
     try {
       const response = await api.get<OnboardingResponse>(
         "/api/preferences/onboarding",
+        { signal },
       );
       return onboardingResponseSchema.parse(response.data);
     } catch (error) {

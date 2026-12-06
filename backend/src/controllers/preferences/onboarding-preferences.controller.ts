@@ -49,7 +49,12 @@ export async function updateOnboardingPreferences(req: Request, res: Response) {
 
   const activeCategories = await prisma.category.findMany({
     where: { id: { in: uniqueCategoryIds }, active: true },
-    select: { id: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
+    },
   });
 
   if (activeCategories.length !== uniqueCategoryIds.length) {
@@ -89,5 +94,6 @@ export async function updateOnboardingPreferences(req: Request, res: Response) {
     frequency,
     categoryIds: uniqueCategoryIds,
     primaryCategoryId,
+    categories: activeCategories,
   });
 }
