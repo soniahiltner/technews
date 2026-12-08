@@ -34,6 +34,9 @@ function createDb(overrides?: {
         })),
       ),
     },
+    newsVote: {
+      findMany: vi.fn(async () => []),
+    },
     newsDuplicateMember: {
       findMany: vi.fn(async () => []),
     },

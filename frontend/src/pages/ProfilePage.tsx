@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { PreferencesForm } from "../components/PreferencesForm";
 import { useOnboardingPreferences } from "../hooks/useOnboardingPreferences";
+import { useDeliveryPreferences } from "../hooks/useDeliveryPreferences";
+import { DeliveryPreferencesSection } from "../components/DeliveryPreferencesSection";
 
 export function ProfilePage() {
   const { t } = useTranslation();
@@ -20,6 +22,7 @@ export function ProfilePage() {
     error,
     save,
   } = useOnboardingPreferences();
+  const delivery = useDeliveryPreferences(frequency);
 
   async function handleSave() {
     await save();
@@ -52,6 +55,14 @@ export function ProfilePage() {
               onFrequencyChange={setFrequency}
               onSubmit={() => void handleSave()}
               submitLabel={t("savePreferences")}
+            />
+            <DeliveryPreferencesSection
+              preferences={delivery.preferences}
+              isLoading={delivery.isLoading}
+              isSaving={delivery.isSaving}
+              error={delivery.error}
+              onPause={delivery.pauseUntil}
+              onReactivate={delivery.reactivate}
             />
           </>
         )}

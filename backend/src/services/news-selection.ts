@@ -19,6 +19,7 @@ export type NewsSelectionOptions = {
   maxAgeDays?: number;
   limit?: number;
   sentNewsItemIds?: Set<string>;
+  newsVoteScores?: Map<string, -1 | 0 | 1>;
 };
 
 export type RankedNewsSelection = {
@@ -36,6 +37,7 @@ export function selectRecentNews(
   const maxAgeMs = (options.maxAgeDays ?? 7) * 24 * 60 * 60 * 1000;
   const limit = options.limit ?? 5;
   const sentIds = options.sentNewsItemIds ?? new Set<string>();
+  const voteScores = options.newsVoteScores ?? new Map<string, -1 | 0 | 1>();
   const interestIds = new Set(user.interestCategoryIds);
 
   const eligible = candidates
@@ -63,11 +65,17 @@ export function selectRecentNews(
       const primaryScore = isPrimary ? 100 : 0;
       const directScore = isDirect ? 50 : 0;
       const sourceScore = candidate.sourceScore ?? 0;
+      const voteAdjustment = (voteScores.get(candidate.id) ?? 0) * 12;
 
       return {
         newsItemId: candidate.id,
         relation: (isPrimary || isDirect ? "direct" : "related") as NewsSelectionRelation,
-        score: primaryScore + directScore + freshnessScore + sourceScore * 0.1,
+        score:
+          primaryScore +
+          directScore +
+          freshnessScore +
+          sourceScore * 0.1 +
+          voteAdjustment,
       };
     })
     .filter((selection): selection is RankedNewsSelection => selection !== null);

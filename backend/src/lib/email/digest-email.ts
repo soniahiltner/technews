@@ -12,6 +12,8 @@ export type DigestTemplateItem = {
   publishedAt: Date;
   originalUrl: string;
   relation: "direct" | "related";
+  usefulActionUrl?: string;
+  notUsefulActionUrl?: string;
 };
 
 export type DigestTemplateParams = {
@@ -57,6 +59,8 @@ function getCopy(language: DigestTemplateLanguage) {
       monthly: "Monthly",
       empty: "There are no new stories for this digest.",
       footer: "You receive this email because you enabled TechNews digests.",
+      useful: "Useful",
+      notUseful: "Not useful",
     };
   }
 
@@ -73,6 +77,8 @@ function getCopy(language: DigestTemplateLanguage) {
     monthly: "Mensual",
     empty: "No hay noticias nuevas para este resumen.",
     footer: "Recibes este correo porque tienes activados los resúmenes de TechNews.",
+    useful: "Útil",
+    notUseful: "No útil",
   };
 }
 
@@ -118,6 +124,12 @@ export function buildDigestEmailHtml(
         const readLink = safeOriginalUrl
           ? `<a href="${escapeHtml(safeOriginalUrl)}" style="display:inline-block; margin-top:14px; color:#6496ba; font-weight:700; text-decoration:none;">${copy.read} &rarr;</a>`
           : "";
+        const usefulLink = safeWebUrl(item.usefulActionUrl ?? null)
+          ? `<a href="${escapeHtml(safeWebUrl(item.usefulActionUrl ?? null)!)}" style="display:inline-block; margin:14px 8px 0 0; color:#2563eb; font-weight:700; text-decoration:none;">${copy.useful}</a>`
+          : "";
+        const notUsefulLink = safeWebUrl(item.notUsefulActionUrl ?? null)
+          ? `<a href="${escapeHtml(safeWebUrl(item.notUsefulActionUrl ?? null)!)}" style="display:inline-block; margin:14px 0 0; color:#64748b; font-weight:700; text-decoration:none;">${copy.notUseful}</a>`
+          : "";
 
         return `
           <tr>
@@ -136,6 +148,8 @@ export function buildDigestEmailHtml(
                 ${copy.date}: ${escapeHtml(formatDate(item.publishedAt, params.language))}
               </p>
               ${readLink}
+              ${usefulLink}
+              ${notUsefulLink}
             </td>
           </tr>
           <tr><td style="height:12px;"></td></tr>
@@ -212,6 +226,10 @@ export function buildDigestEmailText(
           `${copy.source}: ${item.sourceName}`,
           `${copy.date}: ${formatDate(item.publishedAt, params.language)}`,
           originalUrl ? `${copy.read}: ${originalUrl}` : "",
+          item.usefulActionUrl ? `${copy.useful}: ${item.usefulActionUrl}` : "",
+          item.notUsefulActionUrl
+            ? `${copy.notUseful}: ${item.notUsefulActionUrl}`
+            : "",
         ].filter(Boolean).join("\n");
       }).join("\n\n");
 

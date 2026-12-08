@@ -7,6 +7,7 @@ import {
 } from "../lib/email/digest-email.js";
 import { getDeliveryConfig } from "../config/delivery.js";
 import type { DigestEmailProvider } from "./email-provider.js";
+import { createNewsActionToken } from "../lib/news-action-token.js";
 
 export type DigestDeliveryWorkerResult = {
   processed: number;
@@ -152,6 +153,12 @@ export class DigestDeliveryWorker {
     }
 
     const language = digest.language === "en" ? "en" : "es";
+    const actionSecret =
+      process.env["BETTER_AUTH_SECRET"]?.trim() ??
+      process.env["NEWS_ACTION_SECRET"]?.trim();
+    const actionBaseUrl =
+      process.env["BETTER_AUTH_URL"]?.trim() ??
+      "http://localhost:3001";
     const templateItems: DigestTemplateItem[] = digest.items.map((entry) => {
       const summary =
         entry.newsItem.summaries.find((item) => item.language === language)?.content ??
@@ -166,6 +173,26 @@ export class DigestDeliveryWorker {
         publishedAt: entry.newsItem.publishedAt,
         originalUrl: entry.newsItem.url ?? entry.newsItem.source.baseUrl,
         relation: entry.relation,
+        usefulActionUrl: actionSecret
+          ? `${actionBaseUrl}/api/news-votes/actions/${createNewsActionToken(
+              {
+                userId: digest.user.id,
+                newsItemId: entry.newsItem.id,
+                action: "useful",
+              },
+              actionSecret,
+            )}`
+          : undefined,
+        notUsefulActionUrl: actionSecret
+          ? `${actionBaseUrl}/api/news-votes/actions/${createNewsActionToken(
+              {
+                userId: digest.user.id,
+                newsItemId: entry.newsItem.id,
+                action: "notUseful",
+              },
+              actionSecret,
+            )}`
+          : undefined,
       };
     });
 

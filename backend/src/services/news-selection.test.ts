@@ -103,4 +103,43 @@ describe("selectRecentNews", () => {
       }),
     ]);
   });
+
+  it("applies a limited vote adjustment without excluding candidates", () => {
+    const candidates = [
+      {
+        id: "useful",
+        title: "Useful",
+        publishedAt: new Date("2026-12-05T23:00:00Z"),
+        sourceScore: 10,
+        sourceId: "hacker-news",
+        categoryIds: ["software"],
+      },
+      {
+        id: "not-useful",
+        title: "Not useful",
+        publishedAt: new Date("2026-12-05T22:00:00Z"),
+        sourceScore: 10,
+        sourceId: "hacker-news",
+        categoryIds: ["software"],
+      },
+    ];
+
+    const result = selectRecentNews(
+      candidates,
+      {
+        interestCategoryIds: ["software"],
+        primaryCategoryId: null,
+      },
+      {
+        now,
+        newsVoteScores: new Map([
+          ["useful", 1],
+          ["not-useful", -1],
+        ]),
+      },
+    );
+
+    expect(result).toHaveLength(2);
+    expect(result[0]?.newsItemId).toBe("useful");
+  });
 });

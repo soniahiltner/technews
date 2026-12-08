@@ -65,6 +65,23 @@ vi.mock("../hooks/useOnboardingPreferences", () => ({
   }),
 }));
 
+vi.mock("../hooks/useDeliveryPreferences", () => ({
+  useDeliveryPreferences: () => ({
+    preferences: {
+      frequency: "daily",
+      isPaused: false,
+      pausedAt: null,
+      pausedUntil: null,
+      nextDeliveryAt: "2026-12-09T12:00:00.000Z",
+    },
+    isLoading: false,
+    isSaving: false,
+    error: "",
+    pauseUntil: vi.fn(),
+    reactivate: vi.fn(),
+  }),
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>

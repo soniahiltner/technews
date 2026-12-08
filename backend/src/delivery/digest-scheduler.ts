@@ -9,6 +9,27 @@ export type DigestSchedulerResult = {
   skipped: number;
 };
 
+export function calculateNextDigestAt(
+  frequency: DigestFrequency,
+  now: Date,
+  baseline: Date,
+): Date {
+  const intervalDays =
+    frequency === "daily"
+      ? 1
+      : frequency === "weekly"
+        ? 7
+        : 30;
+  const intervalMs = intervalDays * 24 * 60 * 60 * 1000;
+  let dueAt = new Date(baseline.getTime() + intervalMs);
+
+  while (dueAt.getTime() < now.getTime()) {
+    dueAt = new Date(dueAt.getTime() + intervalMs);
+  }
+
+  return dueAt;
+}
+
 export function isDigestDue(
   frequency: DigestFrequency,
   now: Date,
