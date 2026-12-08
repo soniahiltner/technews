@@ -24,7 +24,7 @@ export class NewsSelectionService {
       now.getTime() - maxAgeDays * 24 * 60 * 60 * 1000,
     );
 
-    const [user, sentDeliveries] = await Promise.all([
+    const [user, sentDeliveries, newsVotes] = await Promise.all([
       this.db.user.findUnique({
         where: { id: userId },
         select: {
@@ -41,6 +41,10 @@ export class NewsSelectionService {
       this.db.newsDelivery.findMany({
         where: { userId, status: "sent" },
         select: { newsItemId: true },
+      }),
+      this.db.newsVote.findMany({
+        where: { userId },
+        select: { newsItemId: true, value: true },
       }),
     ]);
 
@@ -94,6 +98,12 @@ export class NewsSelectionService {
     const sentIds = new Set(
       sentDeliveries.map((delivery) => delivery.newsItemId),
     );
+    const newsVoteScores = new Map(
+      newsVotes.map((vote) => [
+        vote.newsItemId,
+        vote.value === "useful" ? 1 : -1,
+      ] as const),
+    );
     const primaryCategoryId =
       user.interests.find((interest) => interest.isPrimary)?.categoryId ?? null;
 
@@ -119,6 +129,7 @@ export class NewsSelectionService {
         maxAgeDays,
         limit,
         sentNewsItemIds: sentIds,
+        newsVoteScores,
       },
     );
   }
