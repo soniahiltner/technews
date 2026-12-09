@@ -14,6 +14,6 @@ test("muestra un token inválido como un enlace no disponible", async ({ page })
   await page.goto("/reset-password?error=INVALID_TOKEN");
 
   await expect(
-    page.getByRole("heading", { name: "El enlace no está disponible" }),
+    page.getByRole("heading", { level: 1, name: "El enlace no está disponible" }),
   ).toBeVisible();
 });

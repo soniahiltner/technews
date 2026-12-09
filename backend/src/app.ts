@@ -10,6 +10,7 @@ import { newsVotesRouter } from "./routes/news-votes.js";
 import { accountDeletionRouter } from "./routes/account-deletion.js";
 import { deliveryEventsRouter } from "./routes/delivery-events.js";
 import { prisma } from "./lib/prisma.js";
+import { buildHealthSnapshot } from "./services/operations.service.js";
 import {
   genericErrorHandler,
   httpErrorHandler,
@@ -97,8 +98,45 @@ app.use("/api/news-votes", newsVotesRouter);
 app.use("/api/account/deletion", accountDeletionRouter);
 app.use("/api/delivery", deliveryEventsRouter);
 
-app.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok" });
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    const [queuedJobs, processingJobs, sentJobs, failedJobs, retriedJobs, draftDigests, readyDigests, sentDigests, failedDigests] =
+      await Promise.all([
+        prisma.digestDeliveryJob.count({ where: { status: "queued" } }),
+        prisma.digestDeliveryJob.count({ where: { status: "processing" } }),
+        prisma.digestDeliveryJob.count({
+          where: { digest: { status: "sent" } },
+        }),
+        prisma.digestDeliveryJob.count({ where: { status: "failed" } }),
+        prisma.digestDeliveryAttempt.count({
+          where: { attemptNumber: { gt: 1 } },
+        }),
+        prisma.digest.count({ where: { status: "draft" } }),
+        prisma.digest.count({ where: { status: "ready" } }),
+        prisma.digest.count({ where: { status: "sent" } }),
+        prisma.digest.count({ where: { status: "failed" } }),
+      ]);
+
+    res.status(200).json(buildHealthSnapshot(true, {
+      digestJobs: {
+        queued: queuedJobs,
+        processing: processingJobs,
+        sent: sentJobs,
+        failed: failedJobs,
+        retried: retriedJobs,
+      },
+      digests: {
+        draft: draftDigests,
+        ready: readyDigests,
+        sent: sentDigests,
+        failed: failedDigests,
+      },
+    }));
+  } catch (error) {
+    console.error("Health database check failed", error);
+    res.status(503).json(buildHealthSnapshot(false, null));
+  }
 });
 
 app.use(notFoundHandler);

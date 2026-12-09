@@ -6,6 +6,13 @@ export const deliveryPreferencesSchema = z.object({
   pausedAt: z.string().nullable(),
   pausedUntil: z.string().nullable(),
   nextDeliveryAt: z.string().nullable(),
+  deliveryStatus: z.enum([
+    "active",
+    "temporaryBounced",
+    "permanentBounced",
+    "unsubscribed",
+  ]).optional().default("active"),
+  deliveryRetryAfter: z.string().nullable().optional().default(null),
 });
 
 export type DeliveryPreferences = z.infer<typeof deliveryPreferencesSchema>;

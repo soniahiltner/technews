@@ -17,4 +17,9 @@ export const deliveryPreferencesService = {
     const response = await api.put("/api/preferences/delivery", input);
     return deliveryPreferencesSchema.parse(response.data);
   },
+
+  async reactivateDelivery(): Promise<DeliveryPreferences> {
+    await api.post("/api/preferences/delivery/reactivate");
+    return deliveryPreferencesService.get();
+  },
 };
