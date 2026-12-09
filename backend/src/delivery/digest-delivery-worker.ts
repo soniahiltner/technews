@@ -8,6 +8,8 @@ import {
 import { getDeliveryConfig } from "../config/delivery.js";
 import type { DigestEmailProvider } from "./email-provider.js";
 import { createNewsActionToken } from "../lib/news-action-token.js";
+import { createDeliveryActionToken } from "../lib/delivery-action-token.js";
+import { isDeliveryBlocked } from "../services/delivery-status.service.js";
 
 export type DigestDeliveryWorkerResult = {
   processed: number;
@@ -130,6 +132,14 @@ export class DigestDeliveryWorker {
     if (
       digest.status !== "ready" ||
       digest.user.deletedAt !== null ||
+      isDeliveryBlocked(
+        {
+          deletedAt: digest.user.deletedAt,
+          emailDeliveryStatus: digest.user.emailDeliveryStatus,
+          emailDeliveryRetryAfter: digest.user.emailDeliveryRetryAfter,
+        },
+        new Date(),
+      ) ||
       digest.items.length < 3 ||
       digest.items.length > 5 ||
       digest.user.emailVerified !== true ||
@@ -160,6 +170,12 @@ export class DigestDeliveryWorker {
     const actionBaseUrl =
       process.env["BETTER_AUTH_URL"]?.trim() ??
       "http://localhost:3001";
+    const unsubscribeActionUrl = actionSecret
+      ? `${actionBaseUrl}/api/delivery/actions/unsubscribe/${createDeliveryActionToken(
+          { userId: digest.user.id, action: "unsubscribe" },
+          actionSecret,
+        )}`
+      : undefined;
     const templateItems: DigestTemplateItem[] = digest.items.map((entry) => {
       const summary =
         entry.newsItem.summaries.find((item) => item.language === language)?.content ??
@@ -202,12 +218,14 @@ export class DigestDeliveryWorker {
       userName: digest.user.name,
       frequency: digest.frequency,
       items: templateItems,
+      unsubscribeActionUrl,
     });
     const text = buildDigestEmailText({
       language,
       userName: digest.user.name,
       frequency: digest.frequency,
       items: templateItems,
+      unsubscribeActionUrl,
     });
     const subject =
       language === "en"
@@ -222,11 +240,13 @@ export class DigestDeliveryWorker {
         deletedAt: true,
         digestPausedAt: true,
         digestPausedUntil: true,
+        emailDeliveryStatus: true,
+        emailDeliveryRetryAfter: true,
       },
     });
     if (
       !deliveryAccount ||
-      deliveryAccount.deletedAt !== null ||
+      isDeliveryBlocked(deliveryAccount, new Date()) ||
       (deliveryAccount.digestPausedAt !== null &&
         (deliveryAccount.digestPausedUntil === null ||
           deliveryAccount.digestPausedUntil.getTime() > Date.now()))

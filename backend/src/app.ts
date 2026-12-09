@@ -8,6 +8,7 @@ import { onboardingPreferencesRouter } from "./routes/onboarding-preferences.js"
 import { deliveryPreferencesRouter } from "./routes/delivery-preferences.js";
 import { newsVotesRouter } from "./routes/news-votes.js";
 import { accountDeletionRouter } from "./routes/account-deletion.js";
+import { deliveryEventsRouter } from "./routes/delivery-events.js";
 import { prisma } from "./lib/prisma.js";
 import {
   genericErrorHandler,
@@ -94,6 +95,7 @@ app.use("/api/preferences", onboardingPreferencesRouter);
 app.use("/api/preferences", deliveryPreferencesRouter);
 app.use("/api/news-votes", newsVotesRouter);
 app.use("/api/account/deletion", accountDeletionRouter);
+app.use("/api/delivery", deliveryEventsRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });

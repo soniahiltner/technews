@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "../lib/prisma.js";
 import { NewsSelectionService } from "../services/news-selection-service.js";
+import { isDeliveryBlocked } from "../services/delivery-status.service.js";
 
 export type DigestFrequency = "daily" | "weekly" | "monthly";
 
@@ -63,6 +64,9 @@ export class DigestSchedulerService {
         digestFrequency: true,
         digestPausedAt: true,
         digestPausedUntil: true,
+        deletedAt: true,
+        emailDeliveryStatus: true,
+        emailDeliveryRetryAfter: true,
       },
     });
 
@@ -71,9 +75,10 @@ export class DigestSchedulerService {
 
     for (const user of users) {
       if (
-        user.digestPausedAt !== null &&
-        (user.digestPausedUntil === null ||
-          user.digestPausedUntil.getTime() > now.getTime())
+        isDeliveryBlocked(user, now) ||
+        (user.digestPausedAt !== null &&
+          (user.digestPausedUntil === null ||
+            user.digestPausedUntil.getTime() > now.getTime()))
       ) {
         skipped += 1;
         continue;

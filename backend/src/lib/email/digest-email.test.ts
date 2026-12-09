@@ -9,6 +9,7 @@ const params: DigestTemplateParams = {
   language: "es",
   userName: "Dana",
   frequency: "daily",
+  unsubscribeActionUrl: "https://technews.dev/unsub/token-1",
   items: [
     {
       title: "Una noticia <segura>",
@@ -34,6 +35,7 @@ describe("digest email templates", () => {
     expect(html).toContain("Hacker News");
     expect(html).toContain("Directa");
     expect(html).toContain("https://example.com/story?x=1&amp;y=2");
+    expect(html).toContain("Darme de baja del resumen");
   });
 
   it("renders English text without HTML markup", () => {
@@ -49,6 +51,7 @@ describe("digest email templates", () => {
     expect(text).toContain("Related");
     expect(text).toContain("Hacker News");
     expect(text).toContain("https://example.com/story?x=1&y=2");
+    expect(text).toContain("Unsubscribe from digest");
     expect(text).not.toContain("<table");
   });
 

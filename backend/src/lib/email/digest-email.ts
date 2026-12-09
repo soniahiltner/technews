@@ -21,6 +21,7 @@ export type DigestTemplateParams = {
   userName?: string;
   frequency: DigestTemplateFrequency;
   items: DigestTemplateItem[];
+  unsubscribeActionUrl?: string;
 };
 
 function escapeHtml(value: string): string {
@@ -59,6 +60,7 @@ function getCopy(language: DigestTemplateLanguage) {
       monthly: "Monthly",
       empty: "There are no new stories for this digest.",
       footer: "You receive this email because you enabled TechNews digests.",
+      unsubscribe: "Unsubscribe from digest",
       useful: "Useful",
       notUseful: "Not useful",
     };
@@ -77,6 +79,7 @@ function getCopy(language: DigestTemplateLanguage) {
     monthly: "Mensual",
     empty: "No hay noticias nuevas para este resumen.",
     footer: "Recibes este correo porque tienes activados los resúmenes de TechNews.",
+    unsubscribe: "Darme de baja del resumen",
     useful: "Útil",
     notUseful: "No útil",
   };
@@ -190,6 +193,11 @@ export function buildDigestEmailHtml(
             <tr>
               <td style="padding:16px 24px; color:#64748b; font-size:12px; line-height:18px;">
                 ${copy.footer}
+                ${
+                  safeWebUrl(params.unsubscribeActionUrl ?? null)
+                    ? `<br><a href="${escapeHtml(safeWebUrl(params.unsubscribeActionUrl ?? null)!)}" style="color:#64748b; text-decoration:underline;">${copy.unsubscribe}</a>`
+                    : ""
+                }
               </td>
             </tr>
           </table>
@@ -240,5 +248,8 @@ export function buildDigestEmailText(
     itemText,
     "",
     copy.footer,
+    params.unsubscribeActionUrl
+      ? `${copy.unsubscribe}: ${params.unsubscribeActionUrl}`
+      : "",
   ].join("\n");
 }

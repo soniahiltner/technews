@@ -109,3 +109,8 @@ Las siguientes 10 historias quedan fuera de esta primera entrega:
 HU-15 cuenta con el flujo inicial implementado: solicitud confirmada desde el perfil,
 desactivación inmediata, revocación de sesiones, cancelación de entregas y purga
 definitiva dentro de un máximo de 30 días.
+
+HU-28 cuenta con fase operativa implementada: estados de entrega por usuario,
+registro de eventos de rebote/baja, bloqueo inmediato en rebote permanente y baja,
+bloqueo temporal configurable en rebote temporal, enlace seguro de baja en digest
+y reactivación autenticada de entrega.

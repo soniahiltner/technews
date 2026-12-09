@@ -163,4 +163,19 @@ La implementación de HU-15 incluye:
 
 Documentación funcional: [Sprint 6 — eliminación de cuenta](odd/tasks/sprint-6-eliminacion-cuenta.md).
 
+## Estado de la fase 2 del Sprint 6
+
+La implementación de HU-28 incluye:
+
+- Estados de entrega por usuario: `active`, `temporaryBounced`, `permanentBounced`, `unsubscribed`.
+- Registro trazable de eventos operativos en `email_delivery_event`.
+- Endpoint webhook autenticado para registrar rebotes temporales/permanentes y bajas operativas.
+- Política configurable para rebotes temporales (`DIGEST_TEMP_BOUNCE_RETRY_DELAY_MS`).
+- Bloqueo inmediato de nuevos digests para rebote permanente y baja operativa.
+- Bloqueo temporal de envío por rebote temporal hasta `emailDeliveryRetryAfter`.
+- Enlace seguro de baja operativa incluido en el correo digest.
+- Reactivación autenticada de la entrega desde preferencias.
+
+Documentación funcional: [Sprint 6 — rebotes y bajas operativas](odd/tasks/sprint-6-rebotes-bajas-operativas.md).
+
 

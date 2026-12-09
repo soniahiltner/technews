@@ -24,6 +24,8 @@ Para autenticación también define:
 - `BETTER_AUTH_SECRET` (mínimo 32 caracteres)
 - `FRONTEND_ORIGIN` (local: `http://localhost:5173`, necesario para cookies de sesión en CORS)
 - `FRONTEND_ORIGINS` (opcional, separados por coma, por ejemplo `http://localhost:5173,http://localhost:5174`)
+- `DELIVERY_WEBHOOK_SECRET` (secreto para autenticar eventos operativos de rebotes/bajas)
+- `DIGEST_TEMP_BOUNCE_RETRY_DELAY_MS` (reintento por rebote temporal en milisegundos; por defecto 24h)
 
 ## Scripts
 
@@ -63,6 +65,24 @@ Verificación del servidor auth:
 ```bash
 GET /api/auth/ok
 ```
+
+Eventos operativos de entrega (rebotes/bajas):
+
+- `POST /api/delivery/webhooks`
+  - Header requerido: `x-delivery-webhook-secret: <DELIVERY_WEBHOOK_SECRET>`
+  - Body:
+    ```json
+    {
+      "event": "temporaryBounce | permanentBounce | unsubscribe",
+      "email": "user@example.com",
+      "providerMessageId": "optional-provider-id",
+      "occurredAt": "2026-12-09T12:00:00.000Z",
+      "retryAfterMs": 86400000,
+      "payload": {}
+    }
+    ```
+- Enlace de baja operativa desde correo: `GET /api/delivery/actions/unsubscribe/:token`
+- Reactivación autenticada: `POST /api/preferences/delivery/reactivate`
 
 ## Frontend UI theme
 

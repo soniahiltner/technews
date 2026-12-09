@@ -17,6 +17,9 @@ model User {
   deletedAt     DateTime?
   accountDeletionRequestedAt DateTime?
   accountDeletionPurgesAt DateTime?
+  emailDeliveryStatus EmailDeliveryStatus @default(active)
+  emailDeliverySuppressedAt DateTime?
+  emailDeliveryRetryAfter DateTime?
   preferredLanguage PreferredLanguage @default(es)
   onboardingCompletedAt DateTime?
   digestFrequency DigestFrequency @default(daily)
@@ -30,9 +33,24 @@ model User {
   digests       Digest[]
   newsDeliveries NewsDelivery[]
   newsVotes     NewsVote[]
+  emailDeliveryEvents EmailDeliveryEvent[]
 
   @@unique([email])
   @@map("user")
+}
+
+enum EmailDeliveryStatus {
+  active
+  temporaryBounced
+  permanentBounced
+  unsubscribed
+}
+
+enum EmailDeliveryEventType {
+  temporaryBounce
+  permanentBounce
+  unsubscribe
+  resubscribe
 }
 
 enum PreferredLanguage {
@@ -399,6 +417,22 @@ model DigestDeliveryAttempt {
   @@index([digestId, attemptNumber])
   @@index([status, createdAt])
   @@map("digest_delivery_attempt")
+}
+
+model EmailDeliveryEvent {
+  id                String                 @id
+  userId            String
+  type              EmailDeliveryEventType
+  providerMessageId String?
+  retryAfter        DateTime?
+  payload           Json?
+  occurredAt        DateTime               @default(now())
+  createdAt         DateTime               @default(now())
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt])
+  @@index([type, occurredAt])
+  @@map("email_delivery_event")
 }
 
 enum DigestFrequency {
