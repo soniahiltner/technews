@@ -7,6 +7,8 @@ import { languagePreferencesRouter } from "./routes/language-preferences.js";
 import { onboardingPreferencesRouter } from "./routes/onboarding-preferences.js";
 import { deliveryPreferencesRouter } from "./routes/delivery-preferences.js";
 import { newsVotesRouter } from "./routes/news-votes.js";
+import { accountDeletionRouter } from "./routes/account-deletion.js";
+import { prisma } from "./lib/prisma.js";
 import {
   genericErrorHandler,
   httpErrorHandler,
@@ -65,11 +67,33 @@ app.use((_req, res, next) => {
   next();
 });
 
+app.post("/api/auth/sign-in/email", async (req, res, next) => {
+  const email =
+    typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
+  if (!email) {
+    next();
+    return;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { deletedAt: true },
+  });
+  if (user && user.deletedAt !== null) {
+    res.status(403).json({ error: "This account has been deleted." });
+    return;
+  }
+  next();
+});
+
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use("/api/preferences", languagePreferencesRouter);
 app.use("/api/preferences", onboardingPreferencesRouter);
 app.use("/api/preferences", deliveryPreferencesRouter);
 app.use("/api/news-votes", newsVotesRouter);
+app.use("/api/account/deletion", accountDeletionRouter);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });

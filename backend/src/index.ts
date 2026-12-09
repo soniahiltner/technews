@@ -4,6 +4,8 @@ import { getDigestSchedulerConfig } from "./config/digest-scheduler.js";
 import { DigestSchedulerService } from "./delivery/digest-scheduler.js";
 import { DigestDeliveryWorker } from "./delivery/digest-delivery-worker.js";
 import { ResendDigestEmailProvider } from "./delivery/resend-digest-email-provider.js";
+import { purgeDueAccounts } from "./services/account-deletion.service.js";
+import { sendAccountDeletionCompletedEmail } from "./lib/email.js";
 
 const port = Number(process.env.PORT ?? 3001);
 
@@ -44,6 +46,28 @@ const digestTask = cron.schedule(
   {
     timezone: schedulerConfig.timezone,
     name: "digest-scheduler",
+    noOverlap: true,
+  },
+);
+
+const accountPurgeTask = cron.schedule(
+  "0 3 * * *",
+  async () => {
+    try {
+      const result = await purgeDueAccounts(
+        new Date(),
+        sendAccountDeletionCompletedEmail,
+      );
+      if (result.purged > 0) {
+        console.log(`Purged ${result.purged} deleted account(s).`);
+      }
+    } catch (error) {
+      console.error("Account purge failed", error);
+    }
+  },
+  {
+    timezone: "UTC",
+    name: "account-purge",
     noOverlap: true,
   },
 );

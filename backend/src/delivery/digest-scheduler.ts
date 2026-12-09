@@ -55,6 +55,7 @@ export class DigestSchedulerService {
       where: {
         emailVerified: true,
         onboardingCompletedAt: { not: null },
+        deletedAt: null,
       },
       select: {
         id: true,
