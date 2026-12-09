@@ -129,6 +129,7 @@ export class DigestDeliveryWorker {
     const digest = job.digest;
     if (
       digest.status !== "ready" ||
+      digest.user.deletedAt !== null ||
       digest.items.length < 3 ||
       digest.items.length > 5 ||
       digest.user.emailVerified !== true ||
@@ -214,6 +215,40 @@ export class DigestDeliveryWorker {
         : "Tu resumen de TechNews";
 
     const attemptNumber = job.attempts + 1;
+
+    const deliveryAccount = await prisma.user.findUnique({
+      where: { id: digest.userId },
+      select: {
+        deletedAt: true,
+        digestPausedAt: true,
+        digestPausedUntil: true,
+      },
+    });
+    if (
+      !deliveryAccount ||
+      deliveryAccount.deletedAt !== null ||
+      (deliveryAccount.digestPausedAt !== null &&
+        (deliveryAccount.digestPausedUntil === null ||
+          deliveryAccount.digestPausedUntil.getTime() > Date.now()))
+    ) {
+      await this.recordSkippedAttempt(
+        job,
+        "Digest is not ready for delivery.",
+      );
+      await prisma.digestDeliveryJob.update({
+        where: { id: job.id },
+        data: {
+          status: "failed",
+          lockedAt: null,
+          lastError: "Account deletion or pause requested.",
+        },
+      });
+      await prisma.digest.update({
+        where: { id: digest.id },
+        data: { status: "failed" },
+      });
+      throw new Error("Digest is not ready for delivery.");
+    }
 
     try {
       const providerResult = await this.provider.send({

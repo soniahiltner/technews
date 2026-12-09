@@ -103,3 +103,9 @@ Las siguientes 10 historias quedan fuera de esta primera entrega:
 - Las noticias irrelevantes, antiguas, promocionales, opinativas o duplicadas no ocupan entradas del resumen.
 - El usuario puede valorar noticias y pausar temporalmente la entrega.
 - La eliminación de datos deja de generar entregas futuras.
+
+## Estado de implementación Sprint 6
+
+HU-15 cuenta con el flujo inicial implementado: solicitud confirmada desde el perfil,
+desactivación inmediata, revocación de sesiones, cancelación de entregas y purga
+definitiva dentro de un máximo de 30 días.

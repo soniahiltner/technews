@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   setFrequency: vi.fn(),
   setPrimaryCategoryId: vi.fn(),
   toggleCategory: vi.fn(),
+  requestDeletion: vi.fn(),
 }));
 
 vi.mock("../hooks/useOnboardingPreferences", () => ({
@@ -82,6 +83,16 @@ vi.mock("../hooks/useDeliveryPreferences", () => ({
   }),
 }));
 
+vi.mock("../hooks/useAccountDeletion", () => ({
+  useAccountDeletion: () => ({
+    status: null,
+    isLoading: false,
+    isRequesting: false,
+    error: "",
+    requestDeletion: mocks.requestDeletion,
+  }),
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -92,6 +103,10 @@ vi.mock("react-i18next", () => ({
         loadingPreferencesError: "No se pudieron cargar las preferencias.",
         saveLanguage: "Guardar idioma",
         savePreferences: "Guardar preferencias",
+        deleteAccount: "Eliminar cuenta",
+        deleteAccountDescription: "Solicitar la eliminación permanente de tu cuenta y datos.",
+        deleteAccountConfirm: "Eliminar mi cuenta",
+        deleteAccountWarning: "Esta acción desactiva la cuenta y revoca todas las sesiones.",
         backToHome: "Volver al inicio",
         interests: "Intereses",
         interestsDescription: "Selecciona de 3 a 5 categorías.",
@@ -143,6 +158,23 @@ describe("ProfilePage", () => {
     await user.click(screen.getByRole("button", { name: "Guardar preferencias" }));
 
     expect(mocks.save).toHaveBeenCalled();
+  });
+
+  it("solicita la eliminación solo tras una confirmación explícita", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/profile"]}>
+        <ProfilePage />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Eliminar cuenta" }));
+    expect(mocks.requestDeletion).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Eliminar mi cuenta" }),
+    );
+    expect(mocks.requestDeletion).toHaveBeenCalled();
   });
 
 });

@@ -121,3 +121,34 @@ export async function sendPasswordResetEmail({
     throw new Error(`Resend failed to send password reset email: ${error.message}`);
   }
 }
+
+export async function sendAccountDeletionCompletedEmail({
+  email,
+  name,
+}: {
+  email: string;
+  name: string;
+}): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
+
+  if (!apiKey || !from) {
+    throw new Error("RESEND_API_KEY and EMAIL_FROM are required.");
+  }
+
+  const resend = new Resend(apiKey);
+  const { error } = await resend.emails.send({
+    from,
+    to: [email],
+    subject: "Tus datos de TechNews fueron eliminados",
+    html: `
+      <p>Hola ${name},</p>
+      <p>Los datos asociados a tu cuenta de TechNews fueron eliminados definitivamente.</p>
+      <p>Ya no recibirás resúmenes de correo.</p>
+    `,
+  });
+
+  if (error) {
+    throw new Error(`Resend failed to confirm account deletion: ${error.message}`);
+  }
+}

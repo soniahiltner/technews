@@ -145,4 +145,22 @@ Este plan transforma la propuesta del MVP en entregas agrupadas por sprints de d
 4. **Sprint 5 → Sprint 4:** el planificador debe respetar frecuencia y pausa.
 5. **Sprint 6 → lanzamiento:** toda baja o eliminación debe bloquear inmediatamente la entrega.
 
+---
+
+## Estado de la fase 1 del Sprint 6
+
+La implementación de HU-15 incluye:
+
+- Solicitud autenticada de eliminación con confirmación explícita `DELETE`.
+- Desactivación inmediata mediante `deletedAt`.
+- Revocación de todas las sesiones existentes.
+- Cancelación de digests preparados y trabajos pendientes.
+- Bloqueo del planificador y del worker para usuarios desactivados.
+- Ventana de purga de máximo 30 días mediante `accountDeletionPurgesAt`.
+- Eliminación definitiva del usuario y sus relaciones personales por cascada de Prisma.
+- Conservación del catálogo público de noticias.
+- Ejecución diaria del proceso de purga y confirmación final por correo.
+
+Documentación funcional: [Sprint 6 — eliminación de cuenta](odd/tasks/sprint-6-eliminacion-cuenta.md).
+
 
