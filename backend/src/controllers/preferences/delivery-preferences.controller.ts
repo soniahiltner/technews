@@ -135,5 +135,12 @@ export async function reactivateDeliveryFromProfile(_req: Request, res: Response
     occurredAt: new Date(),
     payload: { source: "preferences" },
   });
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      digestPausedAt: null,
+      digestPausedUntil: null,
+    },
+  });
   res.status(200).json({ active: true });
 }

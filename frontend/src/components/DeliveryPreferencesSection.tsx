@@ -34,6 +34,15 @@ export function DeliveryPreferencesSection({
   return (
     <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
       <h3 className="font-semibold">{t("deliveryControls")}</h3>
+      {preferences?.deliveryStatus &&
+        preferences.deliveryStatus !== "active" && (
+          <p role="alert">
+            {t(`deliveryStatus.${preferences.deliveryStatus}`)}
+            {preferences.deliveryStatus === "temporaryBounced" &&
+              preferences.deliveryRetryAfter &&
+              ` ${new Date(preferences.deliveryRetryAfter).toLocaleString()}`}
+          </p>
+        )}
       {preferences?.isPaused ? (
         <p>{t("pausedDelivery")}</p>
       ) : (

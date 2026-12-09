@@ -178,4 +178,15 @@ La implementación de HU-28 incluye:
 
 Documentación funcional: [Sprint 6 — rebotes y bajas operativas](odd/tasks/sprint-6-rebotes-bajas-operativas.md).
 
+## Estado de la fase 3 del Sprint 6
+
+- `/health` informa PostgreSQL y contadores agregados de cola, reintentos y digests.
+- El despliegue de Render aplica migraciones antes de iniciar y expone `/health`.
+- El frontend declara `VITE_BACKEND_URL` para apuntar al backend desplegado.
+- El frontend incluye una ruta SPA de fallback para navegación React Router.
+- Existe una especificación E2E de registro, onboarding, pausa/reactivación y eliminación de cuenta.
+- El README documenta migraciones, variables operativas y procedimiento de rollback.
+
+Documentación funcional: [Sprint 6 — operaciones y lanzamiento](odd/tasks/sprint-6-operaciones-lanzamiento.md).
+
 

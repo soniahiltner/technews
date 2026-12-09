@@ -84,6 +84,27 @@ Eventos operativos de entrega (rebotes/bajas):
 - Enlace de baja operativa desde correo: `GET /api/delivery/actions/unsubscribe/:token`
 - Reactivación autenticada: `POST /api/preferences/delivery/reactivate`
 
+## Operaciones y despliegue
+
+El backend expone `GET /health` con estado agregado de base de datos y colas.
+La respuesta no incluye identificadores personales ni contenido de usuario.
+
+Despliegue con migraciones:
+
+```bash
+bun run --cwd backend db:deploy
+bun run build
+bun run start
+```
+
+Rollback recomendado:
+
+1. Detener el arranque de nuevas entregas.
+2. Restaurar el backend al commit anterior conocido.
+3. Restaurar el snapshot/backup de la base si una migración cambió datos persistentes.
+4. No revertir manualmente una migración aplicada; documentar y crear una migración correctiva.
+5. Reejecutar `/health` y probar login, preferencias y la cola antes de reactivar cron.
+
 ## Frontend UI theme
 
 El frontend usa tokens de tema en `frontend/src/styles.css` para light/dark.
