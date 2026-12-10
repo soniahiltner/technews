@@ -1,12 +1,13 @@
 services:
   - type: web
     name: technews-backend
-    env: node
+    runtime: node
     rootDir: backend
     buildCommand: bun install --frozen-lockfile && bun run build
     startCommand: bun run start
 
-  - type: static
+  - type: web
+    runtime: static
     name: technews-frontend
     rootDir: frontend
     buildCommand: bun install --frozen-lockfile && bun run build
