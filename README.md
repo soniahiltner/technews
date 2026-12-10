@@ -116,6 +116,21 @@ Rollback recomendado:
 4. No revertir manualmente una migración aplicada; documentar y crear una migración correctiva.
 5. Reejecutar `/health` y probar login, preferencias y la cola antes de reactivar cron.
 
+## Rendimiento frontend
+
+Baseline medido en Chrome DevTools sobre `/login` con backend disponible:
+
+- Desktop: LCP 522 ms, CLS 0.00.
+- Móvil 390x844, Fast 3G y CPU 4x: LCP 3.62 s, CLS 0.00.
+- En móvil, el 84.4% del LCP corresponde al retraso de renderizado; el TTFB es 566 ms.
+
+Prioridades de optimización:
+
+1. ✅ Pintar inmediatamente la estructura del login sin esperar a resolver la sesión. En la comprobación Fast 3G + CPU 4x, el LCP móvil pasó de 3.62 s a 3.39 s, manteniendo CLS 0.00.
+2. Ejecutar y limitar la comprobación de `/health` de forma diferida para sacarla del camino crítico.
+3. Reducir o separar el CSS de bloqueo inicial y preservar solo los estilos críticos en la primera carga.
+4. Reducir el bundle inicial, actualmente cercano a 591 KB, mediante análisis adicional y carga más granular.
+
 ## Frontend UI theme
 
 El frontend usa tokens de tema en `frontend/src/styles.css` para light/dark.

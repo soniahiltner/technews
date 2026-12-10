@@ -4,6 +4,7 @@ import { AuthFormSubmit } from "./AuthFormSubmit";
 type AuthFormProps = {
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   isSubmitting: boolean;
+  isDisabled?: boolean;
   isBackendDown: boolean;
   submitText: string;
   submittingText: string;
@@ -13,6 +14,7 @@ type AuthFormProps = {
 export function AuthForm({
   onSubmit,
   isSubmitting,
+  isDisabled = false,
   isBackendDown,
   submitText,
   submittingText,
@@ -23,6 +25,7 @@ export function AuthForm({
       {children}
       <AuthFormSubmit
         isSubmitting={isSubmitting}
+        isDisabled={isDisabled}
         isBackendDown={isBackendDown}
         submitText={submitText}
         submittingText={submittingText}

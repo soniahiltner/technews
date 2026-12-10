@@ -44,15 +44,13 @@ export function LoginPage() {
     },
   });
 
-  if (isPending) {
-    return <p>{t("loadingSession")}</p>;
-  }
-
   if (session) {
     return <Navigate to="/" replace />;
   }
 
   async function handleLogin(values: LoginFormValues) {
+    if (isPending) return;
+
     setErrorMessage("");
 
     if (backendHealth === "down") {
@@ -94,6 +92,7 @@ export function LoginPage() {
       <AuthForm
         onSubmit={handleSubmit(handleLogin)}
         isSubmitting={isSubmitting}
+        isDisabled={isPending}
         isBackendDown={backendHealth === "down"}
         submitText={t("loginSubmit")}
         submittingText={t("loggingIn")}

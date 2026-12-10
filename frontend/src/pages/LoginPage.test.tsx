@@ -84,6 +84,17 @@ describe("LoginPage", () => {
     );
   });
 
+  it("pinta el formulario mientras se comprueba la sesión y mantiene submit deshabilitado", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: true });
+
+    renderLogin();
+
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Contraseña")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeDisabled();
+    expect(screen.queryByText("Cargando sesión...")).not.toBeInTheDocument();
+  });
+
   it("muestra los errores de validación", async () => {
     const user = userEvent.setup();
     renderLogin();
