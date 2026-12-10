@@ -114,3 +114,6 @@ HU-28 cuenta con fase operativa implementada: estados de entrega por usuario,
 registro de eventos de rebote/baja, bloqueo inmediato en rebote permanente y baja,
 bloqueo temporal configurable en rebote temporal, enlace seguro de baja en digest
 y reactivación autenticada de entrega.
+
+El cierre operativo incluye `/health` con métricas agregadas, migraciones antes del
+despliegue en Render, fallback SPA y pruebas E2E de ciclo de cuenta.

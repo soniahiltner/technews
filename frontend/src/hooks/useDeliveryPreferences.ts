@@ -27,10 +27,9 @@ export function useDeliveryPreferences(frequency: "daily" | "weekly" | "monthly"
   }
 
   async function reactivate() {
-    await mutation.mutateAsync({
-      frequency,
-      pausedUntil: null,
-    });
+    const data =
+      await deliveryPreferencesService.reactivateDelivery();
+    queryClient.setQueryData(deliveryPreferencesQueryKey, data);
   }
 
   return {
