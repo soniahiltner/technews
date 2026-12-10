@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { NewsFeedback } from "../components/NewsFeedback";
 import { useNewsFeed } from "../hooks/useNewsFeed";
 import type { NewsFeedItem } from "../schemas/news-feed";
+import "../news.css";
 
 function formatPublishedDate(value: string, language: string) {
   return new Intl.DateTimeFormat(language, {

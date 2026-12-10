@@ -1,0 +1,321 @@
+.settings-page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem 0 4rem;
+}
+
+.settings-page-header {
+  max-width: 46rem;
+  margin-bottom: 2.5rem;
+}
+
+.settings-page-header h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 760;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.settings-page-header p {
+  max-width: 42rem;
+  margin: 1rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.settings-page-content,
+.preferences-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.preference-section,
+.preference-review {
+  padding: 2rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.preference-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.preference-section h2,
+.preference-section legend,
+.preference-review h2,
+.danger-section h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+
+.preference-section > p,
+.preference-section-heading p,
+.preference-review > p,
+.danger-section p {
+  max-width: 48rem;
+  margin: 0.65rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.interest-count,
+.delivery-schedule {
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.interest-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.interest-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem 1.25rem 1.25rem 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.interest-option:nth-child(even) {
+  padding-right: 0;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--border);
+}
+
+.interest-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.interest-option:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline-offset: -3px;
+}
+
+.interest-option strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.interest-option small {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.interest-check {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border: 1px solid var(--input);
+  border-radius: 50%;
+}
+
+.interest-option.is-selected .interest-check {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.primary-interest {
+  margin-top: 1.75rem;
+  border: 0;
+  padding: 0;
+}
+
+.primary-interest legend {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.segmented-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.segmented-options label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  border-radius: calc(var(--radius) - 4px);
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+}
+
+.segmented-options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented-options label:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--ring) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.segmented-options label:has(input:checked) {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px color-mix(in srgb, black 16%, transparent);
+}
+
+.preference-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+}
+
+.preference-reading-grid fieldset {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.preference-reading-grid select {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.preference-error {
+  color: var(--destructive);
+}
+
+.preferences-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1rem;
+}
+
+.delivery-preferences > p {
+  margin: 1rem 0;
+}
+
+.delivery-alert {
+  color: var(--destructive) !important;
+}
+
+.danger-section {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 1rem;
+  padding: 2rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--destructive) 35%, var(--border));
+}
+
+.danger-confirmation {
+  max-width: 24rem;
+}
+
+.danger-confirmation > div {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.onboarding-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+
+.onboarding-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.onboarding-steps li span {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+
+.onboarding-steps li.is-current {
+  color: var(--foreground);
+  box-shadow: inset 0 -2px var(--primary);
+}
+
+.onboarding-steps li.is-current span,
+.onboarding-steps li.is-complete span {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.preference-review dl {
+  margin: 1.5rem 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.preference-review dl > div {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.preference-review dt {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.preference-review dd {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .settings-page { padding-top: 1.5rem; }
+  .interest-options, .preference-reading-grid { grid-template-columns: 1fr; }
+  .interest-option:nth-child(even) { padding-right: 1.25rem; padding-left: 0; border-left: 0; }
+  .preference-section-heading, .danger-section { flex-direction: column; }
+  .onboarding-steps li { align-items: flex-start; flex-direction: column; }
+  .preference-review dl > div { grid-template-columns: 1fr; gap: 0.35rem; }
+}

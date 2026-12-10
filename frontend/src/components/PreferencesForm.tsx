@@ -9,6 +9,7 @@ import type {
   PreferredLanguage,
 } from "../services/onboarding-preferences.service";
 import { onboardingPreferencesInputSchema } from "../schemas/onboarding";
+import "../preferences.css";
 
 type PreferencesFormProps = {
   categories: PreferenceCategory[];
