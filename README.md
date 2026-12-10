@@ -129,7 +129,7 @@ Prioridades de optimización:
 1. ✅ Pintar inmediatamente la estructura del login sin esperar a resolver la sesión. En la comprobación Fast 3G + CPU 4x, el LCP móvil pasó de 3.62 s a 3.39 s, manteniendo CLS 0.00.
 2. ✅ Ejecutar y limitar la comprobación de `/health`: se lanza una sola vez en tiempo inactivo, con prioridad baja y timeout de 5 s. Chrome DevTools confirmó que la petición arranca después del LCP, fuera del camino crítico.
 3. ✅ Reducir el CSS de bloqueo inicial: auth/shell queda en el CSS crítico y portada/preferencias se cargan con sus rutas lazy. El CSS inicial pasó de 6.31 a 4.29 KB gzip (-32%); DevTools confirmó que `/login` solo solicita ese stylesheet.
-4. Reducir el bundle inicial, actualmente cercano a 591 KB, mediante análisis adicional y carga más granular.
+4. ✅ Reducir el bundle inicial mediante carga más granular: TanStack Query se mueve al shell protegido, el login conserva un shell crítico y carga su formulario por ruta. El chunk inicial pasó de 591.27 a 380.83 KB (-35.6%) y ya no activa el aviso de Vite de 500 KB. En Fast 3G + CPU 4x, el LCP medido quedó en 3.51 s con CLS 0.00.
 
 ## Frontend UI theme
 

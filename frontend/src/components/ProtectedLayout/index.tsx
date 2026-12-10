@@ -11,8 +11,18 @@ import {
   onboardingPreferencesService,
   type OnboardingResponse,
 } from "../../services/onboarding-preferences.service";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-export function ProtectedLayout() {
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function ProtectedLayoutContent() {
   const { data: session, isPending } = authClient.useSession();
   const { t } = useTranslation();
   const location = useLocation();
@@ -57,5 +67,13 @@ export function ProtectedLayout() {
       <ProtectedLayoutHeader userName={userName} />
       <ProtectedLayoutMain />
     </div>
+  );
+}
+
+export function ProtectedLayout() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ProtectedLayoutContent />
+    </QueryClientProvider>
   );
 }
