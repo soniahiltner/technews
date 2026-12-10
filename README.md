@@ -68,6 +68,13 @@ Verificación del servidor auth:
 GET /api/auth/ok
 ```
 
+Feed personalizado:
+
+- `GET /api/news-feed`
+  - Requiere una sesión autenticada.
+  - Devuelve hasta seis noticias recientes ordenadas según los intereses del usuario.
+  - Incluye resumen en el idioma preferido, fuente, enlace original, fecha y categorías.
+
 Eventos operativos de entrega (rebotes/bajas):
 
 - `POST /api/delivery/webhooks`

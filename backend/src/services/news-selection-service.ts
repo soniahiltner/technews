@@ -8,6 +8,8 @@ export type NewsSelectionServiceOptions = {
   now?: Date;
   maxAgeDays?: number;
   limit?: number;
+  excludeDelivered?: boolean;
+  respectDigestPause?: boolean;
 };
 
 export class NewsSelectionService {
@@ -20,6 +22,8 @@ export class NewsSelectionService {
     const now = options.now ?? new Date();
     const maxAgeDays = options.maxAgeDays ?? 7;
     const limit = options.limit ?? 5;
+    const excludeDelivered = options.excludeDelivered ?? true;
+    const respectDigestPause = options.respectDigestPause ?? true;
     const cutoff = new Date(
       now.getTime() - maxAgeDays * 24 * 60 * 60 * 1000,
     );
@@ -53,6 +57,7 @@ export class NewsSelectionService {
     }
 
     if (
+      respectDigestPause &&
       user.digestPausedAt !== null &&
       (user.digestPausedUntil === null ||
         user.digestPausedUntil.getTime() > now.getTime())
@@ -95,9 +100,9 @@ export class NewsSelectionService {
       },
     });
 
-    const sentIds = new Set(
-      sentDeliveries.map((delivery) => delivery.newsItemId),
-    );
+    const sentIds = excludeDelivered
+      ? new Set(sentDeliveries.map((delivery) => delivery.newsItemId))
+      : new Set<string>();
     const newsVoteScores = new Map(
       newsVotes.map((vote) => [
         vote.newsItemId,

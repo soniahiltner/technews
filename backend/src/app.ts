@@ -9,6 +9,7 @@ import { deliveryPreferencesRouter } from "./routes/delivery-preferences.js";
 import { newsVotesRouter } from "./routes/news-votes.js";
 import { accountDeletionRouter } from "./routes/account-deletion.js";
 import { deliveryEventsRouter } from "./routes/delivery-events.js";
+import { newsFeedRouter } from "./routes/news-feed.js";
 import { prisma } from "./lib/prisma.js";
 import { buildHealthSnapshot } from "./services/operations.service.js";
 import {
@@ -95,6 +96,7 @@ app.use("/api/preferences", languagePreferencesRouter);
 app.use("/api/preferences", onboardingPreferencesRouter);
 app.use("/api/preferences", deliveryPreferencesRouter);
 app.use("/api/news-votes", newsVotesRouter);
+app.use("/api/news-feed", newsFeedRouter);
 app.use("/api/account/deletion", accountDeletionRouter);
 app.use("/api/delivery", deliveryEventsRouter);
 

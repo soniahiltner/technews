@@ -78,6 +78,23 @@ describe("NewsSelectionService", () => {
     expect(result).toEqual([]);
   });
 
+  it("can return homepage candidates while digest emails are paused", async () => {
+    const db = createDb({
+      pausedAt: new Date("2026-12-05T00:00:00Z"),
+      pausedUntil: new Date("2026-12-08T00:00:00Z"),
+    });
+
+    const result = await new NewsSelectionService(db as never).selectForUser(
+      "user-1",
+      {
+        now: new Date("2026-12-06T00:00:00Z"),
+        respectDigestPause: false,
+      },
+    );
+
+    expect(result).toHaveLength(2);
+  });
+
   it("excludes previously delivered news", async () => {
     const db = createDb({
       deliveredIds: ["news-1"],
@@ -89,6 +106,25 @@ describe("NewsSelectionService", () => {
     );
 
     expect(result.map((item) => item.newsItemId)).toEqual(["news-2"]);
+  });
+
+  it("can include previously delivered news on the homepage", async () => {
+    const db = createDb({
+      deliveredIds: ["news-1"],
+    });
+
+    const result = await new NewsSelectionService(db as never).selectForUser(
+      "user-1",
+      {
+        now: new Date("2026-12-06T00:00:00Z"),
+        excludeDelivered: false,
+      },
+    );
+
+    expect(result.map((item) => item.newsItemId)).toEqual([
+      "news-1",
+      "news-2",
+    ]);
   });
 
   it("returns direct and primary candidates ordered by rank", async () => {
