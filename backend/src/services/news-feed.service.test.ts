@@ -16,6 +16,7 @@ function createService() {
       findMany: vi.fn(async () => [
         {
           id: "news-1",
+          votes: [{ value: "useful" }],
           title: "Primera noticia",
           description: "Descripción fallback",
           url: "https://example.com/one",
@@ -43,6 +44,7 @@ function createService() {
         },
         {
           id: "news-2",
+          votes: [],
           title: "Segunda noticia",
           description: "Sin resumen",
           url: null,
@@ -80,9 +82,11 @@ describe("NewsFeedService", () => {
     expect(result[0]).toMatchObject({
       summary: "Sin resumen",
       url: "https://another.example.com",
+      vote: null,
     });
     expect(result[1]).toMatchObject({
       summary: "Resumen en español",
+      vote: "useful",
       categories: [
         {
           id: "ia",

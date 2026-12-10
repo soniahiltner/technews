@@ -40,7 +40,9 @@ describe("newsFeedService", () => {
     };
     apiMocks.get.mockResolvedValue({ data });
 
-    await expect(newsFeedService.get()).resolves.toEqual(data);
+    await expect(newsFeedService.get()).resolves.toEqual({
+      items: data.items.map((item) => ({ ...item, vote: null })),
+    });
     expect(apiMocks.get).toHaveBeenCalledWith("/api/news-feed", {
       signal: undefined,
     });

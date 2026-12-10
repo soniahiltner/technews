@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { PreferencesForm } from "../components/PreferencesForm";
 import { useOnboardingPreferences } from "../hooks/useOnboardingPreferences";
 
@@ -29,11 +28,12 @@ export function OnboardingPage() {
   }
 
   return (
-    <Card className="max-w-3xl">
-      <CardHeader>
-        <CardTitle>{t("onboardingTitle")}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div className="settings-page onboarding-page">
+      <header className="settings-page-header">
+        <h1>{t("onboardingTitle")}</h1>
+        <p>{t("onboardingDescription")}</p>
+      </header>
+      <div className="settings-page-content">
         {isLoading ? (
           <p>{t("loadingPreferences")}</p>
         ) : !preferences ? (
@@ -53,9 +53,10 @@ export function OnboardingPage() {
             onFrequencyChange={setFrequency}
             onSubmit={() => void handleSave()}
             submitLabel={t("completeOnboarding")}
+            variant="onboarding"
           />
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

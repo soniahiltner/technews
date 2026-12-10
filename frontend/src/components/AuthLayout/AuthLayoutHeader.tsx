@@ -6,8 +6,11 @@ type AuthLayoutHeaderProps = {
 
 export function AuthLayoutHeader({ pageTitle }: AuthLayoutHeaderProps) {
   return (
-    <div className="top-nav">
-      <h1>{pageTitle}</h1>
+    <div className="auth-header">
+      <div>
+        <p className="product-brand" aria-hidden="true">Tech<span>News</span></p>
+        <h1>{pageTitle}</h1>
+      </div>
       <ThemeToggle />
     </div>
   );

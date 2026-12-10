@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { useTranslation } from "react-i18next";
@@ -22,6 +24,7 @@ type PreferencesFormProps = {
   onFrequencyChange: (frequency: DigestFrequency) => void;
   onSubmit: () => void;
   submitLabel: string;
+  variant?: "settings" | "onboarding";
 };
 
 export function PreferencesForm({
@@ -38,14 +41,20 @@ export function PreferencesForm({
   onFrequencyChange,
   onSubmit,
   submitLabel,
+  variant = "settings",
 }: PreferencesFormProps) {
   const { t } = useTranslation();
+  const [step, setStep] = useState(0);
   const isValid = onboardingPreferencesInputSchema.safeParse({
     language,
     frequency,
     categoryIds,
     primaryCategoryId,
   }).success;
+  const hasValidInterests =
+    categoryIds.length >= 3 &&
+    categoryIds.length <= 5 &&
+    categoryIds.includes(primaryCategoryId);
 
   function translatedCategoryText(
     category: PreferenceCategory,
@@ -56,52 +65,54 @@ export function PreferencesForm({
     return translated === key ? category[field] : translated;
   }
 
-  return (
-    <form
-      className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,.55fr)]"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSubmit();
-      }}
-    >
-      <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-        <h3 className="font-semibold">{t("interests")}</h3>
-        <p className="text-sm text-muted-foreground">{t("interestsDescription")}</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              className={`rounded-lg border p-4 text-left ${
-                categoryIds.includes(category.id)
-                  ? "border-primary bg-primary/10"
-                  : "border-border"
-              }`}
-              onClick={() => onToggleCategory(category.id)}
-              aria-pressed={categoryIds.includes(category.id)}
-            >
-              <strong>{translatedCategoryText(category, "name")}</strong>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                {translatedCategoryText(category, "description")}
-              </span>
-            </button>
-          ))}
+  function renderInterests() {
+    return (
+      <section className="preference-section preference-interests">
+        <div className="preference-section-heading">
+          <div>
+            <h2>{t("interests")}</h2>
+            <p>{t("interestsDescription")}</p>
+          </div>
+          <span className="interest-count" aria-live="polite">
+            {t("interestsSelected", {
+              selected: categoryIds.length,
+              max: 5,
+            })}
+          </span>
         </div>
-      </section>
-
-      {categoryIds.length > 0 && (
-        null
-      )}
-      <div className="flex flex-col gap-4">
+        <div className="interest-options">
+          {categories.map((category) => {
+            const selected = categoryIds.includes(category.id);
+            return (
+              <label
+                key={category.id}
+                className={`interest-option${selected ? " is-selected" : ""}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={() => onToggleCategory(category.id)}
+                />
+                <span>
+                  <strong>{translatedCategoryText(category, "name")}</strong>
+                  <small>{translatedCategoryText(category, "description")}</small>
+                </span>
+                <span className="interest-check" aria-hidden="true">
+                  {selected && <Check className="size-3.5" />}
+                </span>
+              </label>
+            );
+          })}
+        </div>
         {categoryIds.length > 0 && (
-          <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-            <h3 className="font-semibold">{t("primaryInterest")}</h3>
-            <div className="grid gap-2">
+          <fieldset className="primary-interest">
+            <legend>{t("primaryInterest")}</legend>
+            <div className="segmented-options">
               {categoryIds.map((categoryId) => {
                 const category = categories.find((item) => item.id === categoryId);
                 if (!category) return null;
                 return (
-                  <Label key={categoryId} className="flex items-center gap-2 rounded-md border px-3 py-2">
+                  <Label key={categoryId}>
                     <input
                       type="radio"
                       name="primary-category"
@@ -113,13 +124,20 @@ export function PreferencesForm({
                 );
               })}
             </div>
-          </section>
+          </fieldset>
         )}
+      </section>
+    );
+  }
 
-        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h3 className="font-semibold">{t("language")}</h3>
-          <div className="flex gap-3">
-            <Label className="flex flex-1 items-center justify-center gap-2 rounded-md border px-3 py-2">
+  function renderReadingPreferences() {
+    return (
+      <div className="preference-reading-grid">
+        <fieldset className="preference-section">
+          <legend>{t("language")}</legend>
+          <p>{t("languagePreferenceDescription")}</p>
+          <div className="segmented-options">
+            <Label>
               <input
                 type="radio"
                 name="language"
@@ -128,7 +146,7 @@ export function PreferencesForm({
               />
               Español
             </Label>
-            <Label className="flex flex-1 items-center justify-center gap-2 rounded-md border px-3 py-2">
+            <Label>
               <input
                 type="radio"
                 name="language"
@@ -138,12 +156,12 @@ export function PreferencesForm({
               English
             </Label>
           </div>
-        </section>
+        </fieldset>
 
-        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h3 className="font-semibold">{t("digestFrequency")}</h3>
+        <section className="preference-section">
+          <h2>{t("digestFrequency")}</h2>
+          <p>{t("frequencyDescription")}</p>
           <select
-            className="rounded-md border border-input bg-card px-3 py-2"
             value={frequency}
             onChange={(event) =>
               onFrequencyChange(event.target.value as DigestFrequency)
@@ -154,11 +172,100 @@ export function PreferencesForm({
             <option value="monthly">{t("monthly")}</option>
           </select>
         </section>
+      </div>
+    );
+  }
 
-        {error && <p role="alert">{error}</p>}
-        <Button type="submit" disabled={isSaving || !isValid} className="w-full">
-          {isSaving ? t("saving") : submitLabel}
-        </Button>
+  function renderReview() {
+    const selectedCategories = categories
+      .filter((category) => categoryIds.includes(category.id))
+      .map((category) => translatedCategoryText(category, "name"));
+
+    return (
+      <section className="preference-review">
+        <h2>{t("onboardingReviewTitle")}</h2>
+        <p>{t("onboardingReviewDescription")}</p>
+        <dl>
+          <div>
+            <dt>{t("interests")}</dt>
+            <dd>{selectedCategories.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>{t("language")}</dt>
+            <dd>{language === "es" ? "Español" : "English"}</dd>
+          </div>
+          <div>
+            <dt>{t("digestFrequency")}</dt>
+            <dd>{t(frequency)}</dd>
+          </div>
+        </dl>
+      </section>
+    );
+  }
+
+  const content =
+    variant === "settings" ? (
+      <>
+        {renderInterests()}
+        {renderReadingPreferences()}
+      </>
+    ) : step === 0 ? (
+      renderInterests()
+    ) : step === 1 ? (
+      renderReadingPreferences()
+    ) : (
+      renderReview()
+    );
+
+  return (
+    <form
+      className={`preferences-form preferences-form-${variant}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
+      {variant === "onboarding" && (
+        <ol className="onboarding-steps" aria-label={t("onboardingProgress")}>
+          {[t("interests"), t("readingPreferences"), t("review")].map(
+            (label, index) => (
+              <li
+                key={label}
+                className={index === step ? "is-current" : index < step ? "is-complete" : ""}
+                aria-current={index === step ? "step" : undefined}
+              >
+                <span>{index + 1}</span>
+                {label}
+              </li>
+            ),
+          )}
+        </ol>
+      )}
+
+      {content}
+      {error && <p className="preference-error" role="alert">{error}</p>}
+
+      <div className="preferences-actions">
+        {variant === "onboarding" && step > 0 && (
+          <Button type="button" variant="ghost" onClick={() => setStep((value) => value - 1)}>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {t("previous")}
+          </Button>
+        )}
+        {variant === "onboarding" && step < 2 ? (
+          <Button
+            type="button"
+            disabled={step === 0 && !hasValidInterests}
+            onClick={() => setStep((value) => value + 1)}
+          >
+            {t("continue")}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button type="submit" disabled={isSaving || !isValid}>
+            {isSaving ? t("saving") : submitLabel}
+          </Button>
+        )}
       </div>
     </form>
   );

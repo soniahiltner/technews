@@ -1,6 +1,9 @@
 import { ArrowUpRight, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { Button } from "../components/ui/button";
+import { NewsFeedback } from "../components/NewsFeedback";
 import { useNewsFeed } from "../hooks/useNewsFeed";
 import type { NewsFeedItem } from "../schemas/news-feed";
 
@@ -67,6 +70,7 @@ function FeaturedStory({
         {t("homeReadStory")}
         <ArrowUpRight className="size-4" aria-hidden="true" />
       </a>
+      <NewsFeedback newsItemId={item.id} value={item.vote} />
     </article>
   );
 }
@@ -88,6 +92,7 @@ function SecondaryStory({
         </a>
       </h3>
       {item.summary && <p>{item.summary}</p>}
+      <NewsFeedback newsItemId={item.id} value={item.vote} />
     </article>
   );
 }
@@ -109,14 +114,34 @@ function NewsLoading() {
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
-  const { items, isLoading, error, refetch } = useNewsFeed();
+  const { items, isLoading, isRefreshing, error, refetch } = useNewsFeed();
+  const [categoryId, setCategoryId] = useState("all");
   const language = i18n.resolvedLanguage ?? "es";
-  const [featured, ...secondary] = items;
+  const categoryOptions = useMemo(() => {
+    const categories = new Map<string, { id: string; name: string }>();
+    for (const item of items) {
+      for (const category of item.categories) {
+        categories.set(category.id, {
+          id: category.id,
+          name: t(`category.${category.slug}.name`, {
+            defaultValue: category.name,
+          }),
+        });
+      }
+    }
+    return [...categories.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [items, t]);
+  const filteredItems =
+    categoryId === "all"
+      ? items
+      : items.filter((item) =>
+          item.categories.some((category) => category.id === categoryId),
+        );
+  const [featured, ...secondary] = filteredItems;
 
   return (
     <div className="news-home">
       <header className="news-masthead">
-        <p className="news-wordmark">TechNews</p>
         <h1>{t("homeTitle")}</h1>
         <p>{t("homeDescription")}</p>
       </header>
@@ -139,6 +164,40 @@ export function HomePage() {
         </section>
       ) : (
         <>
+          <div className="news-toolbar">
+            <label>
+              <span>{t("homeFilterLabel")}</span>
+              <select
+                aria-label={t("homeFilterLabel")}
+                value={categoryId}
+                onChange={(event) => setCategoryId(event.target.value)}
+              >
+                <option value="all">{t("homeAllInterests")}</option>
+                {categoryOptions.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="news-toolbar-actions">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isRefreshing}
+                onClick={() => refetch()}
+              >
+                <RefreshCw
+                  className={`size-4 ${isRefreshing ? "news-refreshing" : ""}`}
+                  aria-hidden="true"
+                />
+                {isRefreshing ? t("homeRefreshing") : t("homeRefresh")}
+              </Button>
+              <Button asChild variant="ghost">
+                <Link to="/profile">{t("homeEditInterests")}</Link>
+              </Button>
+            </div>
+          </div>
           <FeaturedStory item={featured} language={language} />
           {secondary.length > 0 && (
             <section className="news-section" aria-labelledby="more-news-title">

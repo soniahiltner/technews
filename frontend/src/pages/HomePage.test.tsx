@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import { HomePage } from "./HomePage";
 import { changeLanguage } from "../i18n";
 
@@ -18,6 +20,7 @@ const feedItem = {
   sourceUrl: "https://example.com",
   url: "https://example.com/news-1",
   publishedAt: "2026-12-10T08:00:00.000Z",
+  vote: null,
   categories: [
     {
       id: "ia",
@@ -27,8 +30,22 @@ const feedItem = {
   ],
 };
 
+function renderHome() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
 describe("HomePage", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await changeLanguage("es");
     feedMock.mockReturnValue({
       items: [feedItem],
       isLoading: false,
@@ -38,12 +55,12 @@ describe("HomePage", () => {
   });
 
   it("muestra la noticia destacada personalizada", () => {
-    render(<HomePage />);
+    renderHome();
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Tu panorama tecnológico, seleccionado para ti",
+        name: "Noticias seleccionadas para ti",
       }),
     ).toBeInTheDocument();
     expect(
@@ -67,7 +84,7 @@ describe("HomePage", () => {
     });
     const user = userEvent.setup();
 
-    render(<HomePage />);
+    renderHome();
 
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(refetch).toHaveBeenCalledOnce();
@@ -81,7 +98,7 @@ describe("HomePage", () => {
       refetch: vi.fn(),
     });
 
-    render(<HomePage />);
+    renderHome();
 
     expect(
       screen.getByRole("heading", {
@@ -92,14 +109,50 @@ describe("HomePage", () => {
 
   it("traduce la portada al inglés", async () => {
     await changeLanguage("en");
-    render(<HomePage />);
+    renderHome();
 
     expect(
       screen.getByText(
-        "Your technology briefing, selected for you",
+        "News selected for you",
       ),
     ).toBeInTheDocument();
 
     await changeLanguage("es");
+  });
+
+  it("permite filtrar por categoría y refrescar el feed", async () => {
+    const refetch = vi.fn();
+    feedMock.mockReturnValue({
+      items: [
+        feedItem,
+        {
+          ...feedItem,
+          id: "news-2",
+          title: "Una noticia de cloud",
+          categories: [
+            { id: "cloud", name: "Cloud", slug: "cloud" },
+          ],
+        },
+      ],
+      isLoading: false,
+      error: "",
+      refetch,
+    });
+    const user = userEvent.setup();
+    renderHome();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filtrar noticias" }),
+      "cloud",
+    );
+    expect(
+      screen.getByRole("heading", { name: "Una noticia de cloud", level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: feedItem.title }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Actualizar noticias" }));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 });

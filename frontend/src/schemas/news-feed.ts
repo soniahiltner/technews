@@ -8,6 +8,7 @@ export const newsFeedItemSchema = z.object({
   sourceUrl: z.url(),
   url: z.url(),
   publishedAt: z.iso.datetime(),
+  vote: z.enum(["useful", "notUseful"]).nullable().default(null),
   categories: z.array(
     z.object({
       id: z.string(),

@@ -12,6 +12,7 @@ export function useNewsFeed() {
   return {
     items: query.data?.items ?? [],
     isLoading: query.isLoading,
+    isRefreshing: query.isFetching && !query.isLoading,
     error: query.error instanceof Error ? query.error.message : "",
     refetch: query.refetch,
   };

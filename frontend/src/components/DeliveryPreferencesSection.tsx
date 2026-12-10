@@ -28,15 +28,25 @@ export function DeliveryPreferencesSection({
   }
 
   const nextDelivery = preferences?.nextDeliveryAt
-    ? new Date(preferences.nextDeliveryAt).toLocaleString()
+    ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Europe/Madrid",
+      }).format(new Date(preferences.nextDeliveryAt))
     : null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-      <h3 className="font-semibold">{t("deliveryControls")}</h3>
+    <section className="preference-section delivery-preferences">
+      <div className="preference-section-heading">
+        <div>
+          <h2>{t("deliveryControls")}</h2>
+          <p>{t("deliveryControlsDescription")}</p>
+        </div>
+        <span className="delivery-schedule">{t("deliverySchedule")}</span>
+      </div>
       {preferences?.deliveryStatus &&
         preferences.deliveryStatus !== "active" && (
-          <p role="alert">
+          <p className="delivery-alert" role="alert">
             {t(`deliveryStatus.${preferences.deliveryStatus}`)}
             {preferences.deliveryStatus === "temporaryBounced" &&
               preferences.deliveryRetryAfter &&
@@ -81,7 +91,7 @@ export function DeliveryPreferencesSection({
           </Button>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="preference-error" role="alert">{error}</p>}
     </section>
   );
 }

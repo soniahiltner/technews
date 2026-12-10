@@ -73,7 +73,9 @@ Feed personalizado:
 - `GET /api/news-feed`
   - Requiere una sesión autenticada.
   - Devuelve hasta seis noticias recientes ordenadas según los intereses del usuario.
-  - Incluye resumen en el idioma preferido, fuente, enlace original, fecha y categorías.
+  - Incluye resumen en el idioma preferido, fuente, enlace original, fecha, categorías y voto actual.
+- La homepage permite filtrar por categoría y marcar cada noticia como útil o no útil.
+  - El feedback se persiste mediante `/api/news-votes/:newsItemId` y mejora futuras selecciones.
 
 Eventos operativos de entrega (rebotes/bajas):
 

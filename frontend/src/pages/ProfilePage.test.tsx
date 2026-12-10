@@ -141,7 +141,7 @@ describe("ProfilePage", () => {
 
     expect(screen.getByRole("heading", { name: "Perfil" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Inteligencia artificial/ }),
+      screen.getByRole("checkbox", { name: /Inteligencia artificial/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Español" })).toBeChecked();
     expect(screen.getByRole("combobox")).toHaveValue("daily");

@@ -7,9 +7,13 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { onboardingPreferencesQueryKey } from "../../hooks/useOnboardingPreferences";
 import { setAuthenticatedSessionActive } from "../../lib/auth-session-state";
-import { House } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 
-export function ProtectedLayoutActions() {
+type ProtectedLayoutActionsProps = {
+  userName: string;
+};
+
+export function ProtectedLayoutActions({ userName }: ProtectedLayoutActionsProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -33,19 +37,32 @@ export function ProtectedLayoutActions() {
   }
 
   return (
-    <div className="top-nav-actions">
+    <div className="product-actions">
       <ThemeToggle />
-      <Button asChild variant="outline" size="icon" title={t("backToHome")}>
-        <Link to="/" aria-label={t("backToHome")}>
-          <House className="size-4" />
-        </Link>
-      </Button>
-      <Button asChild variant="outline">
-        <Link to="/profile">{t("profile")}</Link>
-      </Button>
-      <Button type="button" onClick={handleLogout} disabled={isLoggingOut}>
-        {isLoggingOut ? t("loggingOut") : t("logout")}
-      </Button>
+      <details className="account-menu">
+        <summary className="account-menu-trigger" aria-label={t("accountMenu")}>
+          <span className="account-avatar" aria-hidden="true">
+            {userName.trim().charAt(0).toUpperCase()}
+          </span>
+          <span className="account-name">{userName}</span>
+          <ChevronDown className="size-4 account-chevron" aria-hidden="true" />
+        </summary>
+        <div className="account-menu-panel">
+          <div className="account-menu-mobile-links">
+            <Link to="/">{t("home")}</Link>
+          </div>
+          <Button asChild variant="ghost">
+            <Link to="/profile">
+              <UserRound className="size-4" aria-hidden="true" />
+              {t("profile")}
+            </Link>
+          </Button>
+          <Button type="button" variant="ghost" onClick={handleLogout} disabled={isLoggingOut}>
+            <LogOut className="size-4" aria-hidden="true" />
+            {isLoggingOut ? t("loggingOut") : t("logout")}
+          </Button>
+        </div>
+      </details>
     </div>
   );
 }

@@ -9,6 +9,7 @@ export type NewsFeedItem = {
   sourceUrl: string;
   url: string;
   publishedAt: string;
+  vote: "useful" | "notUseful" | null;
   categories: Array<{
     id: string;
     name: string;
@@ -82,6 +83,11 @@ export class NewsFeedService {
             },
           },
         },
+        votes: {
+          where: { userId },
+          select: { value: true },
+          take: 1,
+        },
       },
     });
     const itemsById = new Map(newsItems.map((item) => [item.id, item]));
@@ -104,6 +110,7 @@ export class NewsFeedService {
           sourceUrl: item.source.baseUrl,
           url: item.url ?? item.source.baseUrl,
           publishedAt: item.publishedAt.toISOString(),
+          vote: item.votes[0]?.value ?? null,
           categories: item.categories.map((entry) => entry.category),
         },
       ];
