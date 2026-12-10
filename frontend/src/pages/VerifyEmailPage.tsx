@@ -9,15 +9,30 @@ export function VerifyEmailPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const backendHealth = useBackendHealth();
+  const isPending = searchParams.get("pending") === "1";
   const error = searchParams.get("error");
-  const isSuccess = error === null;
+  const isSuccess = !isPending && error === null;
 
   return (
     <AuthCardLayout
-      pageTitle={isSuccess ? t("verifySuccessTitle") : t("verifyFailureTitle")}
-      cardTitle={isSuccess ? t("verifySuccessTitle") : t("verifyFailureDescription")}
+      pageTitle={
+        isPending
+          ? t("verifyPendingTitle")
+          : isSuccess
+            ? t("verifySuccessTitle")
+            : t("verifyFailureTitle")
+      }
+      cardTitle={
+        isPending
+          ? t("verifyPendingTitle")
+          : isSuccess
+            ? t("verifySuccessTitle")
+            : t("verifyFailureDescription")
+      }
       cardDescription={
-        isSuccess
+        isPending
+          ? t("verifyPendingDescription")
+          : isSuccess
           ? t("verifySuccessDescription")
           : t("verifyFailureCardDescription")
       }
@@ -25,7 +40,7 @@ export function VerifyEmailPage() {
       children={null}
       footer={
         <div className="mt-4">
-          {isSuccess ? (
+          {isSuccess || isPending ? (
             <Button asChild>
               <Link to="/login">{t("loginTitle")}</Link>
             </Button>

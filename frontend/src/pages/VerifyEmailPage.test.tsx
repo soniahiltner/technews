@@ -14,6 +14,8 @@ vi.mock("react-i18next", () => ({
     t: (key: string) =>
       ({
         verifySuccessTitle: "Correo verificado",
+        verifyPendingTitle: "Revisa tu correo",
+        verifyPendingDescription: "Te enviamos un enlace de verificación. Confirma tu correo para activar tu cuenta.",
         verifyFailureTitle: "Verificación fallida",
         verifyFailureDescription: "No se pudo verificar el correo",
         verifySuccessDescription: "Tu dirección de correo fue confirmada correctamente.",
@@ -65,5 +67,22 @@ describe("VerifyEmailPage", () => {
     expect(
       screen.getByRole("link", { name: "Ir al inicio de sesión" }),
     ).toHaveAttribute("href", "/login");
+  });
+
+  it("muestra estado pendiente cuando viene desde registro", () => {
+    renderVerifyEmail("/verify-email?pending=1");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Revisa tu correo" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Te enviamos un enlace de verificación. Confirma tu correo para activar tu cuenta.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
   });
 });

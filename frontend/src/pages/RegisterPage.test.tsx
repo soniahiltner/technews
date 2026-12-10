@@ -102,7 +102,7 @@ describe("RegisterPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("registra la cuenta y navega a la página principal", async () => {
+  it("registra la cuenta y redirige a la verificación de correo", async () => {
     const user = userEvent.setup();
     renderRegister();
 
@@ -118,7 +118,7 @@ describe("RegisterPage", () => {
         password: "admin123",
       }),
     );
-    expect(mocks.navigate).toHaveBeenCalledWith("/onboarding", { replace: true });
+    expect(mocks.navigate).toHaveBeenCalledWith("/verify-email?pending=1", { replace: true });
   });
 
   it("muestra el error devuelto por el registro", async () => {

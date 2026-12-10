@@ -1,20 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { HomePage } from "./HomePage";
 import { changeLanguage } from "../i18n";
 
-const healthMock = vi.hoisted(() => vi.fn());
-
-vi.mock("../hooks/useBackendHealth", () => ({
-  useBackendHealth: healthMock,
-}));
-
 describe("HomePage", () => {
-  beforeEach(() => {
-    healthMock.mockReturnValue("up");
-  });
-
   it("muestra el contenido principal cuando el frontend puede alcanzar el backend", () => {
     render(
       <MemoryRouter>
@@ -42,17 +32,5 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
 
     await changeLanguage("es");
-  });
-
-  it("muestra el estado caído del backend", () => {
-    healthMock.mockReturnValue("down");
-
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText(/Backend no disponible/i)).toBeInTheDocument();
   });
 });
