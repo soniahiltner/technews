@@ -127,7 +127,7 @@ Baseline medido en Chrome DevTools sobre `/login` con backend disponible:
 Prioridades de optimización:
 
 1. ✅ Pintar inmediatamente la estructura del login sin esperar a resolver la sesión. En la comprobación Fast 3G + CPU 4x, el LCP móvil pasó de 3.62 s a 3.39 s, manteniendo CLS 0.00.
-2. Ejecutar y limitar la comprobación de `/health` de forma diferida para sacarla del camino crítico.
+2. ✅ Ejecutar y limitar la comprobación de `/health`: se lanza una sola vez en tiempo inactivo, con prioridad baja y timeout de 5 s. Chrome DevTools confirmó que la petición arranca después del LCP, fuera del camino crítico.
 3. Reducir o separar el CSS de bloqueo inicial y preservar solo los estilos críticos en la primera carga.
 4. Reducir el bundle inicial, actualmente cercano a 591 KB, mediante análisis adicional y carga más granular.
 
