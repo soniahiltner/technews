@@ -4,6 +4,9 @@ import { getAuthenticatedUserId } from "../../middleware/require-session.js";
 import { deliveryPreferencesUpdateSchema } from "../../schemas/delivery-preferences.js";
 import { calculateNextDigestAt } from "../../delivery/digest-scheduler.js";
 import { applyDeliveryEvent, isDeliveryBlocked } from "../../services/delivery-status.service.js";
+import { getDigestSchedulerConfig } from "../../config/digest-scheduler.js";
+
+const { deliveryHour, timezone } = getDigestSchedulerConfig();
 
 export async function getDeliveryPreferences(_req: Request, res: Response) {
   const userId = getAuthenticatedUserId(res);
@@ -49,6 +52,8 @@ export async function getDeliveryPreferences(_req: Request, res: Response) {
       user.digestFrequency,
       new Date(),
       baseline,
+      deliveryHour,
+      timezone,
     );
   }
 
@@ -113,6 +118,8 @@ export async function updateDeliveryPreferences(req: Request, res: Response) {
       user.digestFrequency,
       now,
       baseline,
+      deliveryHour,
+      timezone,
     );
   }
 

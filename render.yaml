@@ -29,9 +29,11 @@ services:
       - key: DIGEST_TEMP_BOUNCE_RETRY_DELAY_MS
         value: "86400000"
       - key: DIGEST_SCHEDULER_CRON
-        value: "0 * * * *"
+        value: "0 8 * * *"
       - key: DIGEST_SCHEDULER_TIMEZONE
-        value: "UTC"
+        value: "Europe/Madrid"
+      - key: DIGEST_DELIVERY_HOUR
+        value: "8"
 
   - type: web
     runtime: static

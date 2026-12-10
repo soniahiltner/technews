@@ -26,6 +26,8 @@ Para autenticación también define:
 - `FRONTEND_ORIGINS` (opcional, separados por coma, por ejemplo `http://localhost:5173,http://localhost:5174`)
 - `DELIVERY_WEBHOOK_SECRET` (secreto para autenticar eventos operativos de rebotes/bajas)
 - `DIGEST_TEMP_BOUNCE_RETRY_DELAY_MS` (reintento por rebote temporal en milisegundos; por defecto 24h)
+- `DIGEST_SCHEDULER_TIMEZONE` (zona horaria del scheduler; por defecto `Europe/Madrid`)
+- `DIGEST_DELIVERY_HOUR` (hora fija de envío en formato 0-23 de la zona configurada; por defecto `8`)
 
 ## Scripts
 

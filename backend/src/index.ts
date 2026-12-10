@@ -14,7 +14,11 @@ const server = app.listen(port, () => {
 });
 
 const schedulerConfig = getDigestSchedulerConfig();
-const scheduler = new DigestSchedulerService();
+const scheduler = new DigestSchedulerService(
+  undefined,
+  schedulerConfig.deliveryHour,
+  schedulerConfig.timezone,
+);
 const apiKey = process.env.RESEND_API_KEY?.trim();
 const from = process.env.EMAIL_FROM?.trim();
 const worker =

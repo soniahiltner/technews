@@ -10,22 +10,132 @@ export type DigestSchedulerResult = {
   skipped: number;
 };
 
+const DEFAULT_DELIVERY_HOUR = 8;
+const DEFAULT_DELIVERY_TIMEZONE = "UTC";
+
+function intervalDaysForFrequency(frequency: DigestFrequency) {
+  return frequency === "daily" ? 1 : frequency === "weekly" ? 7 : 30;
+}
+
+function getLocalDateParts(date: Date, timeZone: string) {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = formatter.formatToParts(date);
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  return {
+    year: getPart("year"),
+    month: getPart("month"),
+    day: getPart("day"),
+  };
+}
+
+function addDaysToLocalDate(
+  year: number,
+  month: number,
+  day: number,
+  days: number,
+) {
+  const localDate = new Date(Date.UTC(year, month - 1, day));
+  localDate.setUTCDate(localDate.getUTCDate() + days);
+  return {
+    year: localDate.getUTCFullYear(),
+    month: localDate.getUTCMonth() + 1,
+    day: localDate.getUTCDate(),
+  };
+}
+
+function getTimeZoneOffsetMinutes(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    timeZoneName: "shortOffset",
+  }).formatToParts(date);
+  const offsetText = parts.find((part) => part.type === "timeZoneName")?.value;
+  const match = offsetText?.match(/^GMT([+-])(\d{1,2})(?::(\d{2}))?$/);
+
+  if (!match) return 0;
+
+  const sign = match[1] === "-" ? -1 : 1;
+  const hours = Number(match[2]);
+  const minutes = Number(match[3] ?? "0");
+  return sign * (hours * 60 + minutes);
+}
+
+function createDateAtLocalHour(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  timeZone: string,
+) {
+  let date = new Date(Date.UTC(year, month - 1, day, hour, 0, 0, 0));
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const offsetMinutes = getTimeZoneOffsetMinutes(date, timeZone);
+    const utcMs =
+      Date.UTC(year, month - 1, day, hour, 0, 0, 0) - offsetMinutes * 60_000;
+    if (utcMs === date.getTime()) {
+      return date;
+    }
+    date = new Date(utcMs);
+  }
+
+  return date;
+}
+
+function addIntervalAtLocalHour(
+  date: Date,
+  intervalDays: number,
+  hour: number,
+  timeZone: string,
+) {
+  const localDate = getLocalDateParts(date, timeZone);
+  const nextDate = addDaysToLocalDate(
+    localDate.year,
+    localDate.month,
+    localDate.day,
+    intervalDays,
+  );
+  return createDateAtLocalHour(
+    nextDate.year,
+    nextDate.month,
+    nextDate.day,
+    hour,
+    timeZone,
+  );
+}
+
 export function calculateNextDigestAt(
   frequency: DigestFrequency,
   now: Date,
   baseline: Date,
+  deliveryHour = DEFAULT_DELIVERY_HOUR,
+  deliveryTimezone = DEFAULT_DELIVERY_TIMEZONE,
 ): Date {
-  const intervalDays =
-    frequency === "daily"
-      ? 1
-      : frequency === "weekly"
-        ? 7
-        : 30;
-  const intervalMs = intervalDays * 24 * 60 * 60 * 1000;
-  let dueAt = new Date(baseline.getTime() + intervalMs);
+  const intervalDays = intervalDaysForFrequency(frequency);
+  let dueAt = addIntervalAtLocalHour(
+    baseline,
+    intervalDays,
+    deliveryHour,
+    deliveryTimezone,
+  );
 
   while (dueAt.getTime() < now.getTime()) {
-    dueAt = new Date(dueAt.getTime() + intervalMs);
+    dueAt = addIntervalAtLocalHour(
+      dueAt,
+      intervalDays,
+      deliveryHour,
+      deliveryTimezone,
+    );
   }
 
   return dueAt;
@@ -35,20 +145,24 @@ export function isDigestDue(
   frequency: DigestFrequency,
   now: Date,
   baseline: Date,
+  deliveryHour = DEFAULT_DELIVERY_HOUR,
+  deliveryTimezone = DEFAULT_DELIVERY_TIMEZONE,
 ) {
-  const intervalDays =
-    frequency === "daily"
-      ? 1
-      : frequency === "weekly"
-        ? 7
-        : 30;
-  const dueAt = baseline.getTime() + intervalDays * 24 * 60 * 60 * 1000;
-  return now.getTime() >= dueAt;
+  const intervalDays = intervalDaysForFrequency(frequency);
+  const dueAt = addIntervalAtLocalHour(
+    baseline,
+    intervalDays,
+    deliveryHour,
+    deliveryTimezone,
+  );
+  return now.getTime() >= dueAt.getTime();
 }
 
 export class DigestSchedulerService {
   constructor(
     private readonly selectionService = new NewsSelectionService(),
+    private readonly deliveryHour = DEFAULT_DELIVERY_HOUR,
+    private readonly deliveryTimezone = DEFAULT_DELIVERY_TIMEZONE,
   ) {}
 
   async planDueDigests(now = new Date()): Promise<DigestSchedulerResult> {
@@ -108,7 +222,15 @@ export class DigestSchedulerService {
       const baseline =
         lastSentDigest?.sentAt ?? user.onboardingCompletedAt ?? now;
 
-      if (!isDigestDue(user.digestFrequency, now, baseline)) {
+      if (
+        !isDigestDue(
+          user.digestFrequency,
+          now,
+          baseline,
+          this.deliveryHour,
+          this.deliveryTimezone,
+        )
+      ) {
         skipped += 1;
         continue;
       }
